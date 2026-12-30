@@ -40,6 +40,8 @@ const WINDOWS: Record<string, string> = {
 	foodScanner: 'Еда по фото и свои продукты',
 	trainer: 'Тренер и чат',
 	students: 'Ученики',
+	weeks: 'Анализ по неделям',
+	profile: 'Профиль, раздел Premium',
 	fitnessGuide: 'Статьи и видео',
 	server: 'Другие платные функции',
 	direct: 'Без окна, прямо к оплате'

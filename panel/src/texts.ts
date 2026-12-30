@@ -171,7 +171,7 @@ export const SCREENS: Record<string, string> = {
 	HOME: 'Главный экран',
 	WORKOUT_LAYOUT: 'Тренировки',
 	NUTRITION_LAYOUT: 'Питание',
-	BILLING: 'Подписка и платежи',
+	BILLING: 'Оплаты и чеки',
 	ONBOARDING: 'Знакомство с FIT.ME',
 	MY_TRAINER: 'Мой тренер',
 	WEEKS: 'Анализ по неделям',
@@ -217,6 +217,10 @@ export const TRIGGERS: Record<string, { name: string; when: (days: number) => st
 	PAYER_LOST: {
 		name: 'Платит, но не заходит',
 		when: n => `Premium оплачен, а приложение не открывали ${days(n)}`
+	},
+	FREE_ACTIVE: {
+		name: 'Активен без Premium',
+		when: n => `Дневник заполнен ${days(n)} за последние две недели, Premium ещё не было`
 	},
 	PREMIUM_ENDING: {
 		name: 'Premium скоро закончится',
