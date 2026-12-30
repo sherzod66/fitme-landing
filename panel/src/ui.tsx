@@ -135,7 +135,7 @@ export const PageHead = ({
 			{back && (
 				<Link
 					to={back.to}
-					className='mb-1 inline-flex items-center gap-1 py-1 text-sm font-medium text-ink-soft hover:text-ink'
+					className='mb-1 inline-flex min-h-11 items-center gap-1 py-1 text-sm font-medium text-ink-soft hover:text-ink md:min-h-0'
 				>
 					<ChevronLeft size={16} />
 					{back.text}
