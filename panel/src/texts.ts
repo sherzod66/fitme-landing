@@ -212,6 +212,7 @@ const ACTIONS: Record<string, string> = {
 	'material.create': 'Добавление',
 	'material.update': 'Изменение',
 	'material.remove': 'Удаление',
+	'materials.translate': 'Загружен перевод материалов',
 	'task.done': 'Закрыта задача о клиенте',
 	'ticket.close': 'Закрыто обращение',
 	'rule.create': 'Добавлено правило',
@@ -256,6 +257,8 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 export const detailsText = ({ action, details }: TJournalRow) => {
 	if (!details) return null
 	if (action === 'premium.grant') return days(Number(details.days))
+	if (action === 'materials.translate')
+		return `${details.count} ${plural(Number(details.count), 'место', 'места', 'мест')}`
 	if (action === 'ticket.close') return `№ ${details.number}`
 	if (action === 'mailing.send') return dateTime(String(details.sendAt))
 	if (action === 'task.done') return TASK_RESULTS[details.result as TTaskResult]

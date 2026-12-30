@@ -215,6 +215,13 @@ export type TExercise = TMaterial & {
 	equipment: TText | null
 	tips: TText | null
 }
+/** Текст материалов FIT.ME, которому не хватает перевода. Пустая строка — перевода нет */
+export type TMissingText = {
+	kind: 'EXERCISE' | 'PRODUCT' | 'CATEGORY' | 'GUIDE' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN' | 'PRICE'
+	ru: string
+	uz: string
+	en: string
+}
 export type TProduct = TMaterial & {
 	calories: number
 	protein: number

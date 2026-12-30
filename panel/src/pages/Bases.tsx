@@ -25,6 +25,7 @@ import {
 } from '../ui'
 
 import { MaterialForm, type TItem, type TKind } from './MaterialForm'
+import { Translation } from './Translation'
 
 const KINDS: Record<TKind, { text: string; add: string; type: TCategoryType }> = {
 	exercises: { text: 'Упражнения', add: 'Добавить упражнение', type: 'EXERCISE' },
@@ -41,6 +42,7 @@ const TYPES: Record<TCategoryType, string> = {
 export const Bases = () => {
 	const params = useParams()
 	const navigate = useNavigate()
+	const isTranslation = params.kind === 'translation'
 	const kind = (params.kind && params.kind in KINDS ? params.kind : 'exercises') as TKind
 	return (
 		<>
@@ -51,15 +53,17 @@ export const Bases = () => {
 			<div className='mb-3'>
 				<Tabs
 					label='База'
-					value={kind}
+					value={isTranslation ? 'translation' : kind}
 					onChange={value => navigate(`/bases/${value}`)}
-					items={Object.entries(KINDS).map(([value, { text }]) => ({
-						value: value as TKind,
-						text
-					}))}
+					items={[
+						...Object.entries(KINDS).map(([value, { text }]) => ({ value, text })),
+						{ value: 'translation', text: 'Перевод' }
+					]}
 				/>
 			</div>
-			{kind === 'categories' ? (
+			{isTranslation ? (
+				<Translation />
+			) : kind === 'categories' ? (
 				<Categories />
 			) : (
 				<Materials

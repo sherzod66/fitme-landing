@@ -4,6 +4,7 @@ import { Download } from 'lucide-react'
 
 import { Bars } from '../Bars'
 import { get } from '../api'
+import { saveCsv } from '../csv'
 import { useList } from '../hooks'
 import { MonthSelect, nameOfMonth, shift } from '../months'
 import { money, number, plural } from '../texts'
@@ -76,13 +77,8 @@ const notesOf = (now: TMonth, before: TMonth, where: string) => {
 	return { good, check }
 }
 
-/** Таблица для Excel: точка с запятой и метка кодировки, чтобы русские буквы открылись верно */
+/** Отчёт за месяц таблицей для Excel */
 const download = ({ month, now, before, trainers }: TResults) => {
-	const cell = (value: string | number) => {
-		// Имя, похожее на формулу, Excel не должен выполнить
-		const text = String(value).replace(/^([=+\-@\t\r])/, "'$1")
-		return `"${text.replace(/"/g, '""')}"`
-	}
 	const rows: (string | number)[][] = [
 		['Показатель', month, shift(month, -1)],
 		...(
@@ -110,12 +106,7 @@ const download = ({ month, now, before, trainers }: TResults) => {
 		['Тренер', 'Учеников', 'Оплат', 'Ученики заплатили, сум'],
 		...trainers.map(({ name, students, payments, amount }) => [name, students, payments, amount])
 	]
-	const text = rows.map(row => row.map(cell).join(';')).join('\r\n')
-	const link = document.createElement('a')
-	link.href = URL.createObjectURL(new Blob([`\ufeff${text}`], { type: 'text/csv;charset=utf-8' }))
-	link.download = `FIT.ME ${month}.csv`
-	link.click()
-	URL.revokeObjectURL(link.href)
+	saveCsv(`FIT.ME ${month}`, rows)
 }
 
 export const Results = () => {
