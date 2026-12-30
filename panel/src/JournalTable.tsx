@@ -16,7 +16,8 @@ const linkOf = ({ targetType, targetId, targetRole, action }: TJournalRow) => {
 			: undefined,
 		STAFF: [`/staff/${targetId}`, 'staff'],
 		WORKOUT_PLAN: [`/plans/workout/${targetId}`, 'programs'],
-		NUTRITION_PLAN: [`/plans/nutrition/${targetId}`, 'programs']
+		NUTRITION_PLAN: [`/plans/nutrition/${targetId}`, 'programs'],
+		PAYMENT: [`/money/payments/${targetId}`, 'payments']
 	}
 	return links[targetType ?? ''] ?? null
 }

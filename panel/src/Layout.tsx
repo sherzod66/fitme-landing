@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import {
 	Apple,
 	BarChart3,
+	CreditCard,
 	Dumbbell,
 	FileText,
 	Flag,
@@ -35,7 +36,8 @@ type TItem = {
 	base: string
 	text: string
 	icon: LucideIcon
-	section?: TSection
+	/** Пункт виден, если открыт хотя бы один из этих разделов */
+	section?: TSection | TSection[]
 	/** Сколько ждёт решения */
 	count?: (counters: TCounters) => number
 }
@@ -67,6 +69,14 @@ const ITEMS: TItem[] = [
 		text: 'Показатели',
 		icon: TrendingUp,
 		section: 'payments'
+	},
+	{
+		to: '/money',
+		base: '/money',
+		text: 'Оплата',
+		icon: CreditCard,
+		section: ['payments', 'promo', 'invites'],
+		count: ({ invites }) => invites
 	},
 	{
 		to: '/mailings',
@@ -110,7 +120,9 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 	const [isMore, setIsMore] = useState(false)
 	useEffect(() => setIsMore(false), [pathname])
 
-	const items = ITEMS.filter(({ section }) => !section || staff.rights[section] !== 'none')
+	const items = ITEMS.filter(
+		({ section }) => !section || [section].flat().some(name => staff.rights[name] !== 'none')
+	)
 	const isOpen = ({ base }: TItem) => (base === '/' ? pathname === '/' : pathname.startsWith(base))
 	const signOut = async () => {
 		await post('/auth/sign-out').catch(() => null)
@@ -121,8 +133,8 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 
 	return (
 		<div className='md:pl-60'>
-			<aside className='fixed inset-y-0 left-0 z-10 hidden w-60 flex-col bg-ink p-3 text-white md:flex'>
-				<div className='px-2 pb-5 pt-2'>
+			<aside className='fixed inset-y-0 left-0 z-10 hidden w-60 flex-col gap-3 overflow-y-auto bg-ink p-3 text-white md:flex'>
+				<div className='px-2 pb-2 pt-2'>
 					<Logo isDark />
 				</div>
 				<nav
@@ -134,7 +146,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 							key={item.to}
 							to={item.to}
 							className={clsx(
-								'flex min-h-[42px] items-center gap-3 rounded-xl px-3 font-medium',
+								'flex min-h-[38px] items-center gap-3 rounded-xl px-3 font-medium',
 								isOpen(item) ? 'bg-white text-ink' : 'text-white/85 hover:bg-white/10'
 							)}
 						>

@@ -8,6 +8,8 @@ export type TSection =
 	| 'programs'
 	| 'marathons'
 	| 'payments'
+	| 'promo'
+	| 'invites'
 	| 'ads'
 	| 'crm'
 	| 'mailings'
@@ -57,7 +59,8 @@ export type TPage<T, F extends string = never> = {
 	counts: Record<F, number>
 }
 
-export type TPremiumSource = 'PAYME' | 'APPLE' | 'ADMIN' | 'ONBOARDING' | 'OTHER'
+export type TPremiumSource =
+	'PAYME' | 'OCTO' | 'APPLE' | 'ADMIN' | 'ONBOARDING' | 'REFERRAL' | 'OTHER'
 
 type TPerson = {
 	id: string
@@ -484,6 +487,8 @@ export type TTicketCard = Omit<TTicketRow, 'last' | 'user'> & {
 export type TCounters = {
 	tasks: { open: number; late: number; mine: number }
 	tickets: { waiting: number; late: number; mine: number }
+	/** Приглашения, которые ждут проверки */
+	invites: number
 }
 
 export type TFullText = Record<TLanguage, string>
@@ -575,4 +580,113 @@ export type TMailing = {
 	pushed: number
 	opened: number
 	staff: TColleague | null
+}
+
+export type TPaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELED' | 'REFUNDED'
+export type TProductKind = 'SUBSCRIPTION' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN'
+export type TSmallPerson = { id: string; name: string; avatar: string | null }
+export type TPaymentRow = {
+	id: string
+	number: number
+	createdAt: string
+	paidAt: string | null
+	amount: string
+	discount: string
+	currency: string
+	status: TPaymentStatus
+	provider: 'PAYME' | 'OCTO' | 'APPLE'
+	product: TProductKind
+	cardMasked: string | null
+	refundedAmount: string
+	failureReason: string | null
+	user: TSmallPerson | null
+	title: string | null
+	months: number | null
+	author: { id: string; name: string; role: TRole } | null
+}
+export type TPaymentCard = TPaymentRow & {
+	receiptId: string | null
+	accessFrom: string | null
+	accessUntil: string | null
+	checkAt: string | null
+	attempts: number
+	commissionPercent: number | null
+	trainerAmount: string | null
+	trainerRefund: string
+	refundedAt: string | null
+	refundReason: string | null
+	refundedBy: TColleague | null
+	trainer: TSmallPerson | null
+	promoCode: { id: string; code: string; percent: number } | null
+}
+export type TBalance = TSmallPerson & {
+	earned: number
+	paid: number
+	balance: number
+	sales: number
+	lastPaidAt: string | null
+}
+export type TBalances = {
+	items: TBalance[]
+	count: number
+	total: number
+	payoutDay: number
+	commission: number
+}
+export type TTrainerMoney = {
+	trainer: TSmallPerson
+	balance: number
+	sales: (TPaymentRow & {
+		commissionPercent: number | null
+		trainerAmount: string | null
+		trainerRefund: string
+		payoutId: string | null
+	})[]
+	payouts: {
+		id: string
+		createdAt: string
+		amount: string
+		currency: string
+		comment: string | null
+		staff: TColleague | null
+	}[]
+}
+export type TTariff = { id: string; name: TText; durationMonths: number }
+export type TPromoCode = {
+	id: string
+	createdAt: string
+	code: string
+	percent: number
+	product: TProductKind | null
+	limit: number | null
+	expiresAt: string | null
+	isActive: boolean
+	plan: TTariff | null
+	trainer: TSmallPerson | null
+	createdBy: TColleague | null
+	used: number
+	isEnded: boolean
+}
+export type TInviteStatus = 'REGISTERED' | 'REVIEW' | 'REWARDED' | 'LIMIT' | 'REJECTED' | 'REFUNDED'
+export type TInvite = {
+	id: string
+	createdAt: string
+	status: TInviteStatus
+	doubt: 'DEVICE' | 'CARD' | null
+	friendDays: number
+	inviterDays: number
+	paidAt: string | null
+	checkedAt: string | null
+	checkedBy: TColleague | null
+	inviter: TSmallPerson
+	invitee: TSmallPerson
+}
+export type TPayRules = {
+	commission: number
+	appleFee: number
+	payoutDay: number
+	friendDays: number
+	inviterDays: number
+	rewardsLimit: number
+	applePrices: { price: number; productId: string }[]
 }

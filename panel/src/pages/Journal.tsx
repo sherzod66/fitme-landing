@@ -5,7 +5,19 @@ import type { TJournalRow, TSection } from '../types'
 import { PageHead, Pager, SearchBox, Tabs } from '../ui'
 
 /** Разделы, в которых уже есть действия */
-const SECTIONS: TSection[] = ['users', 'trainers', 'programs', 'staff']
+const SECTIONS: TSection[] = [
+	'users',
+	'trainers',
+	'programs',
+	'payments',
+	'promo',
+	'invites',
+	'ads',
+	'crm',
+	'mailings',
+	'settings',
+	'staff'
+]
 
 export const Journal = () => {
 	const { filter, searchTerm, page, change } = useList<TSection | 'ALL'>('ALL')

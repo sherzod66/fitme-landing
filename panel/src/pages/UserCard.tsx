@@ -6,7 +6,7 @@ import { JournalTable } from '../JournalTable'
 import { get, post } from '../api'
 import { Contacts } from '../crm/Contacts'
 import { useAction, useList, usePage } from '../hooks'
-import { useCanEdit } from '../session'
+import { useCanEdit, useStaff } from '../session'
 import {
 	GOALS,
 	LANGUAGES,
@@ -170,6 +170,7 @@ type TOpen = 'grant' | 'close' | 'renewal'
 
 const Premium = ({ user }: { user: TUserCard }) => {
 	const canEdit = useCanEdit('users')
+	const { rights } = useStaff()
 	const [open, setOpen] = useState<TOpen | null>(null)
 	const [period, setPeriod] = useState('7')
 	const close = () => setOpen(null)
@@ -244,7 +245,19 @@ const Premium = ({ user }: { user: TUserCard }) => {
 					</p>
 				)}
 			</Card>
-			<Card title='Оплаты и подарки'>
+			<Card
+				title='Оплаты и подарки'
+				action={
+					rights.payments !== 'none' && (
+						<Link
+							to={`/money?user=${user.id}`}
+							className='font-medium underline decoration-line underline-offset-4 hover:decoration-ink'
+						>
+							Все платежи
+						</Link>
+					)
+				}
+			>
 				<Table
 					rows={user.premiumHistory}
 					empty='Premium ещё не открывали.'

@@ -52,6 +52,17 @@ const MESSAGES: Record<string, string> = {
 	'Category not found': 'Выберите категорию.',
 	'Phone number is not valid': 'Введите номер полностью, например +998 90 123 45 67.',
 	'Only images are allowed': 'Подходят только картинки: JPG, PNG или WebP.',
+	PART_IS_MANUAL: 'Payme возвращает только всю сумму. Часть переведите сами и отметьте это.',
+	NOT_PAID: 'Этот платёж не оплачен, возвращать нечего.',
+	REFUND_BY_APPLE: 'Деньги за покупку на iPhone возвращает только Apple.',
+	WRONG_AMOUNT: 'Проверьте сумму: она больше, чем осталось вернуть.',
+	REFUND_REPEATED: 'Деньги по этому платежу уже возвращают.',
+	BALANCE_CHANGED:
+		'Сумма к выплате изменилась: появилась новая продажа или возврат. Закройте окно и проверьте её.',
+	PROMO_EXISTS: 'Такой код уже есть. Придумайте другой.',
+	PROMO_DATE: 'Этот день уже прошёл. Выберите другой.',
+	REFERRAL_CHECKED: 'Это приглашение уже проверил другой сотрудник.',
+	PRICE_REPEATED: 'Одна и та же цена или один и тот же номер покупки указаны дважды.',
 	'File too large': 'Файл слишком большой: картинка до 10 МБ, видео до 50 МБ.'
 }
 
@@ -59,9 +70,13 @@ export class ApiError extends Error {
 	constructor(
 		public status: number,
 		public code: string,
-		public data: { retryIn?: number; attemptsLeft?: number } = {}
+		public data: { code?: string; retryIn?: number; attemptsLeft?: number } = {}
 	) {
-		super(toText(status, code))
+		super(
+			data.code === 'REFUND_FAILED'
+				? `Банк не вернул деньги. Его ответ: ${code}`
+				: toText(status, code)
+		)
 	}
 }
 
@@ -108,7 +123,8 @@ export const request = async <T>(
 	if (!response.ok) {
 		if (response.status === 401) onSignedOut()
 		const message = Array.isArray(data?.message) ? data.message[0] : data?.message
-		throw new ApiError(response.status, String(message ?? ''), data ?? {})
+		const code = data?.code in MESSAGES ? data.code : message
+		throw new ApiError(response.status, String(code ?? ''), data ?? {})
 	}
 	return data as T
 }

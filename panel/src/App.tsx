@@ -15,6 +15,9 @@ const page = <K extends string>(load: () => Promise<Record<K, () => ReactNode>>,
 
 const Dashboard = page(() => import('./pages/Dashboard'), 'Dashboard')
 const Analytics = page(() => import('./pages/Analytics'), 'Analytics')
+const Money = page(() => import('./money/Money'), 'Money')
+const PaymentCard = page(() => import('./money/PaymentCard'), 'PaymentCard')
+const PayoutCard = page(() => import('./money/Payouts'), 'PayoutCard')
 const Tasks = page(() => import('./pages/Tasks'), 'Tasks')
 const TaskCard = page(() => import('./pages/TaskCard'), 'TaskCard')
 const Tickets = page(() => import('./pages/Tickets'), 'Tickets')
@@ -85,6 +88,19 @@ export const App = () => {
 						<Route
 							path='/analytics/:kind?'
 							element={open('payments', <Analytics />)}
+						/>
+						{/* Какие вкладки открыты сотруднику, решает сама страница */}
+						<Route
+							path='/money/:tab?'
+							element={<Money />}
+						/>
+						<Route
+							path='/money/payments/:id'
+							element={open('payments', <PaymentCard />)}
+						/>
+						<Route
+							path='/money/payouts/:id'
+							element={open('payments', <PayoutCard />)}
 						/>
 						<Route
 							path='/tasks'

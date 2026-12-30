@@ -1,11 +1,14 @@
 import type {
 	TCheck,
 	TContact,
+	TInviteStatus,
 	TJournalRow,
 	TLanguage,
 	TLevel,
+	TPaymentStatus,
 	TPosition,
 	TPremiumSource,
+	TProductKind,
 	TRole,
 	TSection,
 	TTaskResult,
@@ -34,6 +37,8 @@ export const SECTION_NAMES: Record<TSection, string> = {
 	programs: 'Программы и базы',
 	marathons: 'Марафоны и челлендж',
 	payments: 'Платежи и выплаты',
+	promo: 'Промокоды',
+	invites: 'Приглашения друзей',
 	ads: 'Реклама и партнёры',
 	crm: 'Задачи и обращения',
 	mailings: 'Рассылки и правила',
@@ -49,9 +54,11 @@ export const ROLES: Record<TRole, string> = {
 }
 export const SOURCES: Record<TPremiumSource, string> = {
 	PAYME: 'Payme',
+	OCTO: 'Visa или Mastercard',
 	APPLE: 'Apple',
 	ADMIN: 'выдан сотрудником',
 	ONBOARDING: 'подарок за знакомство',
+	REFERRAL: 'за приглашение друга',
 	OTHER: 'источник неизвестен'
 }
 export const CHECKS: Record<TCheck, string> = {
@@ -174,6 +181,27 @@ export const TRIGGERS: Record<string, { name: string; when: (days: number) => st
 	}
 }
 
+export const PAYMENTS: Record<TPaymentStatus, string> = {
+	PENDING: 'Ждём банк',
+	SUCCESS: 'Оплачен',
+	FAILED: 'Не прошёл',
+	CANCELED: 'Отменён',
+	REFUNDED: 'Деньги возвращены'
+}
+export const PRODUCTS: Record<TProductKind, string> = {
+	SUBSCRIPTION: 'Premium',
+	WORKOUT_PLAN: 'Программа тренировок',
+	NUTRITION_PLAN: 'План питания'
+}
+export const INVITES: Record<TInviteStatus, string> = {
+	REGISTERED: 'Ещё не оплатил',
+	REVIEW: 'Ждёт проверки',
+	REWARDED: 'Награда начислена',
+	LIMIT: 'Награды за месяц закончились',
+	REJECTED: 'Отклонено',
+	REFUNDED: 'Оплату вернули'
+}
+
 const ACTIONS: Record<string, string> = {
 	'staff.create': 'Добавлен сотрудник',
 	'staff.update': 'Изменена карточка сотрудника',
@@ -227,6 +255,14 @@ const ACTIONS: Record<string, string> = {
 	'readyText.update': 'Изменён готовый текст',
 	'readyText.remove': 'Удалён готовый текст',
 	'settings.team': 'Изменены сроки и рабочее время',
+	'payment.refund': 'Возвращены деньги',
+	'payout.create': 'Выплата тренеру',
+	'payments.settings': 'Изменены правила оплаты',
+	'promo.create': 'Создан промокод',
+	'promo.on': 'Промокод включён',
+	'promo.off': 'Промокод выключен',
+	'referral.approve': 'Приглашение подтверждено',
+	'referral.reject': 'Приглашение отклонено',
 	'complaint.resolve': 'Жалоба разобрана',
 	'complaint.reopen': 'Жалоба возвращена в работу'
 }
@@ -240,16 +276,19 @@ const TARGETS: Record<string, string> = {
 	APP_TEXT: 'текст',
 	RULE: 'правило',
 	MAILING: 'рассылка',
-	READY_TEXT: 'готовый текст'
+	READY_TEXT: 'готовый текст',
+	PROMO_CODE: 'промокод'
 }
 
 export const actionText = ({ action }: TJournalRow) => ACTIONS[action] ?? action
 
 export const targetText = ({ targetType, targetName }: TJournalRow) => {
+	if (targetType === 'PAYMENT') return `платёж ${targetName}`
 	if (targetName) {
 		const kind = TARGETS[targetType ?? '']
 		return kind ? `${kind} «${targetName}»` : targetName
 	}
+	if (targetType === 'REFERRAL') return 'приглашение друга'
 	return targetType === 'USER' ? 'удалённый аккаунт' : '—'
 }
 
@@ -257,6 +296,16 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 export const detailsText = ({ action, details }: TJournalRow) => {
 	if (!details) return null
 	if (action === 'premium.grant') return days(Number(details.days))
+	if (action === 'payout.create') return money(Number(details.amount))
+	if (action === 'payment.refund')
+		return [
+			money(Number(details.amount)),
+			details.isManual && 'переведены вручную',
+			details.isPremiumClosed && 'Premium отключён'
+		]
+			.filter(Boolean)
+			.join(', ')
+	if (action === 'promo.create') return `скидка ${details.percent}%`
 	if (action === 'materials.translate')
 		return `${details.count} ${plural(Number(details.count), 'место', 'места', 'мест')}`
 	if (action === 'ticket.close') return `№ ${details.number}`
