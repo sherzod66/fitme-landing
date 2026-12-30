@@ -3,12 +3,13 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 
 import { JournalTable } from '../JournalTable'
-import { fileUrl, get, put } from '../api'
+import { fileUrl, get, mediaUrl, put } from '../api'
 import { Contacts } from '../crm/Contacts'
+import { Check as CheckBox } from '../forms'
 import { useAction, useList, usePage } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
-import { LANGUAGES, ago, date, money, nameOf, number, plural } from '../texts'
-import type { TJournalRow, TTrainerCard } from '../types'
+import { FIELDS, FORM_PARTS, LANGUAGES, ago, date, money, nameOf, number, plural } from '../texts'
+import type { TFormPart, TJournalRow, TTrainerCard, TTrainerService } from '../types'
 import {
 	Badge,
 	Button,
@@ -99,7 +100,17 @@ export const TrainerCard = () => {
 
 const Profile = ({ trainer }: { trainer: TTrainerCard }) => {
 	const info = trainer.trainerInfo
-	const document = fileUrl(info?.educationCertificate)
+	const old = fileUrl(info?.educationCertificate)
+	const documents = info
+		? [
+				...info.certificates.map(({ id, kind, path }) => ({
+					id,
+					name: kind === 'DIPLOMA' ? 'Диплом' : 'Сертификат',
+					src: mediaUrl(path)
+				})),
+				...(old ? [{ id: 'old', name: 'Документ об образовании', src: old }] : [])
+			]
+		: []
 	return (
 		<div className='grid min-w-0 gap-4'>
 			<Card title='Анкета'>
@@ -114,7 +125,22 @@ const Profile = ({ trainer }: { trainer: TTrainerCard }) => {
 									['Город', info.city ? nameOf(info.city.name) : 'не указан'],
 									['Дата рождения', date(info.birthDate)],
 									['Опыт', `${info.experience} ${plural(info.experience, 'год', 'года', 'лет')}`],
+									[
+										'С чем помогает',
+										info.fields.map(field => FIELDS[field]).join(', ') || info.speciality
+									],
 									['Образование', info.education || 'не указано'],
+									[
+										'Как занимается',
+										info.formats
+											.map(format => (format === 'ONLINE' ? 'онлайн' : 'в зале'))
+											.join(' и ') || 'не указано'
+									],
+									...(info.address ? [['Где', info.address]] : []),
+									[
+										'Берёт учеников',
+										info.studentsLimit ? `до ${info.studentsLimit}` : 'без ограничения'
+									],
 									[
 										'Языки занятий',
 										info.languages.map(language => LANGUAGES[language]).join(', ') || 'не указаны'
@@ -131,21 +157,29 @@ const Profile = ({ trainer }: { trainer: TTrainerCard }) => {
 					<Card title='О себе'>
 						<p className='whitespace-pre-line break-words'>{info.description || 'Текста нет.'}</p>
 					</Card>
+					<Services services={trainer.services} />
 					<Card title='Документы'>
-						{document ? (
-							<a
-								href={document}
-								target='_blank'
-								rel='noreferrer'
-								className='block'
-							>
-								<img
-									src={document}
-									alt='Документ об образовании. Нажмите, чтобы открыть полностью'
-									loading='lazy'
-									className='max-h-96 rounded-xl border border-line object-contain'
-								/>
-							</a>
+						{documents.length ? (
+							<ul className='grid gap-4 sm:grid-cols-2'>
+								{documents.map(({ id, name, src }) => (
+									<li key={id}>
+										<a
+											href={src}
+											target='_blank'
+											rel='noreferrer'
+											className='grid gap-1 text-sm text-ink-soft'
+										>
+											<img
+												src={src}
+												alt={`${name}. Нажмите, чтобы открыть полностью`}
+												loading='lazy'
+												className='max-h-96 w-full rounded-xl border border-line object-contain'
+											/>
+											{name}
+										</a>
+									</li>
+								))}
+							</ul>
 						) : (
 							<p className='text-ink-soft'>Тренер не приложил документы.</p>
 						)}
@@ -158,14 +192,57 @@ const Profile = ({ trainer }: { trainer: TTrainerCard }) => {
 	)
 }
 
+const termsOf = ({ isOnline, weeks, sessions, minutes }: TTrainerService) =>
+	[
+		isOnline ? 'онлайн' : 'в зале',
+		sessions && `${sessions} ${plural(sessions, 'тренировка', 'тренировки', 'тренировок')}`,
+		minutes && `по ${minutes} мин`,
+		weeks && `${weeks} ${plural(weeks, 'неделя', 'недели', 'недель')}`
+	]
+		.filter(Boolean)
+		.join(', ')
+
+const Services = ({ services }: { services: TTrainerService[] }) => (
+	<Card title='Услуги и цены'>
+		{services.length ? (
+			<ul className='divide-y divide-line'>
+				{services.map(service => (
+					<li
+						key={service.id}
+						className='flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0'
+					>
+						<div className='min-w-0 flex-1 break-words'>
+							<p className='font-semibold'>{service.name}</p>
+							<p className='text-sm text-ink-soft'>{termsOf(service)}</p>
+							{service.description && <p className='text-sm'>{service.description}</p>}
+						</div>
+						<span className='font-semibold'>{money(service.price)}</span>
+					</li>
+				))}
+			</ul>
+		) : (
+			<p className='text-ink-soft'>Тренер ещё не добавил услуги.</p>
+		)}
+	</Card>
+)
+
 type TOpen = 'APPROVED' | 'REJECTED' | 'NONE' | 'hide'
 
-const Check = ({ trainer: { id, trainerInfo: info } }: { trainer: TTrainerCard }) => {
+const Check = ({
+	trainer: { id, trainerInfo: info, isTrainerDraft }
+}: {
+	trainer: TTrainerCard
+}) => {
 	const canEdit = useCanEdit('trainers')
 	const [open, setOpen] = useState<TOpen | null>(null)
-	const close = () => setOpen(null)
+	const [parts, setParts] = useState<TFormPart[]>([])
+	const close = () => {
+		setOpen(null)
+		setParts([])
+	}
 	const check = useAction(
-		(value: { status: string; reason: string }) => put(`/trainers/${id}/check`, value),
+		(value: { status: string; reason: string; parts: TFormPart[] }) =>
+			put(`/trainers/${id}/check`, value),
 		'Решение сохранено',
 		close
 	)
@@ -179,12 +256,14 @@ const Check = ({ trainer: { id, trainerInfo: info } }: { trainer: TTrainerCard }
 	const texts = {
 		APPROVED: {
 			title: 'Подтвердить тренера?',
-			text: 'Документы и анкета в порядке. Тренер получит отметку «Проверен».',
+			text: isTrainerDraft
+				? 'Документы и анкета в порядке. Тренер получит уведомление, появится в каталоге с отметкой «Проверен» и сможет брать учеников.'
+				: 'Документы и анкета в порядке. Тренер получит отметку «Проверен».',
 			button: 'Подтвердить'
 		},
 		REJECTED: {
 			title: 'Отклонить анкету?',
-			text: 'Напишите, что нужно исправить. Эта причина предназначена для тренера, поэтому объясните её понятно.',
+			text: 'Отметьте разделы, которые нужно исправить, и объясните, что в них не так. Тренер увидит эту причину в приложении.',
 			button: 'Отклонить'
 		},
 		NONE: {
@@ -197,12 +276,15 @@ const Check = ({ trainer: { id, trainerInfo: info } }: { trainer: TTrainerCard }
 		<Card title='Проверка'>
 			<div className='mb-3 flex flex-wrap gap-1'>
 				<CheckBadge status={info.checkStatus} />
+				{isTrainerDraft && <Badge tone='grey'>Ещё не в каталоге</Badge>}
 				{info.isHidden && <Badge tone='grey'>Не в каталоге</Badge>}
 			</div>
 			{info.checkedAt && (
 				<p className='mb-3 text-sm text-ink-soft'>
 					Последнее решение: {date(info.checkedAt)}
 					{info.checkReason && `. Причина: ${info.checkReason}`}
+					{info.checkParts.length > 0 &&
+						`. Исправить: ${info.checkParts.map(part => `«${FORM_PARTS[part]}»`).join(', ')}`}
 				</p>
 			)}
 			{canEdit ? (
@@ -227,9 +309,11 @@ const Check = ({ trainer: { id, trainerInfo: info } }: { trainer: TTrainerCard }
 							)}
 						</>
 					)}
-					<Button onClick={() => setOpen('hide')}>
-						{info.isHidden ? 'Вернуть в каталог' : 'Убрать из каталога'}
-					</Button>
+					{!isTrainerDraft && (
+						<Button onClick={() => setOpen('hide')}>
+							{info.isHidden ? 'Вернуть в каталог' : 'Убрать из каталога'}
+						</Button>
+					)}
 				</div>
 			) : (
 				<p className='text-ink-soft'>Проверяет тренеров модератор, админ или супер-админ.</p>
@@ -239,9 +323,25 @@ const Check = ({ trainer: { id, trainerInfo: info } }: { trainer: TTrainerCard }
 					{...texts[open]}
 					isDanger={open === 'REJECTED'}
 					isBusy={check.isPending}
-					onSubmit={reason => check.mutate({ status: open, reason })}
+					onSubmit={reason => check.mutate({ status: open, reason, parts })}
 					onClose={close}
-				/>
+				>
+					{open === 'REJECTED' && (
+						<div>
+							{(Object.keys(FORM_PARTS) as TFormPart[]).map(part => (
+								<CheckBox
+									key={part}
+									value={parts.includes(part)}
+									onChange={isOn =>
+										setParts(isOn ? [...parts, part] : parts.filter(item => item !== part))
+									}
+								>
+									{FORM_PARTS[part]}
+								</CheckBox>
+							))}
+						</div>
+					)}
+				</ReasonDialog>
 			)}
 			{open === 'hide' && (
 				<ReasonDialog

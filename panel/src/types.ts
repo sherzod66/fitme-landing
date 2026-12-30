@@ -116,7 +116,32 @@ export type TUserCard = TPerson & {
 }
 
 export type TCheck = 'NONE' | 'WAITING' | 'APPROVED' | 'REJECTED'
+export type TFormPart = 'MAIN' | 'EXPERIENCE' | 'ABOUT' | 'SERVICES'
+export type TTrainerField =
+	| 'WEIGHT_LOSS'
+	| 'MASS'
+	| 'STRENGTH'
+	| 'GLUTES'
+	| 'NUTRITION'
+	| 'POSTPARTUM'
+	| 'REHAB'
+	| 'POSTURE'
+	| 'STRETCHING'
+	| 'FUNCTIONAL'
+export type TTrainerService = {
+	id: string
+	kind: 'COACHING' | 'PLAN' | 'TRAINING'
+	name: string
+	description: string | null
+	isOnline: boolean
+	weeks: number | null
+	minutes: number | null
+	sessions: number | null
+	price: number
+}
 export type TTrainerRow = TPerson & {
+	/** Зарегистрировался сам, анкету ещё не одобрили: в приложении его не видно */
+	isTrainerDraft: boolean
 	students: number
 	programs: number
 	trainerInfo: {
@@ -125,15 +150,19 @@ export type TTrainerRow = TPerson & {
 		educationCertificate: string | null
 		checkStatus: TCheck
 		isHidden: boolean
+		/** Сколько документов приложено */
+		documents?: number
 		city: { name: TText } | null
 	} | null
 }
 export type TTrainerCard = TPerson & {
+	isTrainerDraft: boolean
 	gender: 'MALE' | 'FEMALE'
 	blockReason: string | null
 	students: number
 	requests: number
 	complaints: number
+	services: TTrainerService[]
 	programs: {
 		id: string
 		title: TText
@@ -151,6 +180,12 @@ export type TTrainerCard = TPerson & {
 				languages: TLanguage[]
 				checkedAt: string | null
 				checkReason: string | null
+				checkParts: TFormPart[]
+				fields: TTrainerField[]
+				formats: ('ONLINE' | 'OFFLINE')[]
+				address: string | null
+				studentsLimit: number | null
+				certificates: { id: string; kind: 'CERTIFICATE' | 'DIPLOMA'; path: string }[]
 				socialLinks: { id: string; platform: string; url: string }[]
 		  })
 		| null
@@ -583,7 +618,7 @@ export type TMailing = {
 }
 
 export type TPaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELED' | 'REFUNDED'
-export type TProductKind = 'SUBSCRIPTION' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN'
+export type TProductKind = 'SUBSCRIPTION' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN' | 'COACHING'
 export type TSmallPerson = { id: string; name: string; avatar: string | null }
 export type TPaymentRow = {
 	id: string

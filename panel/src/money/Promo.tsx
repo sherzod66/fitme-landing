@@ -15,7 +15,8 @@ type TFilter = keyof typeof FILTERS
 const GOODS: Record<TProductKind, string> = {
 	SUBSCRIPTION: 'Premium',
 	WORKOUT_PLAN: 'Программы тренировок',
-	NUTRITION_PLAN: 'Планы питания'
+	NUTRITION_PLAN: 'Планы питания',
+	COACHING: 'Услуги тренеров'
 }
 
 const targetOf = ({ product, plan, trainer }: TPromoCode) => {

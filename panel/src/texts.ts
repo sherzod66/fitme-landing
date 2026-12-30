@@ -1,6 +1,7 @@
 import type {
 	TCheck,
 	TContact,
+	TFormPart,
 	TInviteStatus,
 	TJournalRow,
 	TLanguage,
@@ -13,7 +14,8 @@ import type {
 	TSection,
 	TTaskResult,
 	TText,
-	TTopic
+	TTopic,
+	TTrainerField
 } from './types'
 
 export const POSITIONS: Record<TPosition, string> = {
@@ -191,7 +193,26 @@ export const PAYMENTS: Record<TPaymentStatus, string> = {
 export const PRODUCTS: Record<TProductKind, string> = {
 	SUBSCRIPTION: 'Premium',
 	WORKOUT_PLAN: 'Программа тренировок',
-	NUTRITION_PLAN: 'План питания'
+	NUTRITION_PLAN: 'План питания',
+	COACHING: 'Услуга тренера'
+}
+export const FORM_PARTS: Record<TFormPart, string> = {
+	MAIN: 'Основные данные',
+	EXPERIENCE: 'Опыт и образование',
+	ABOUT: 'О себе',
+	SERVICES: 'Услуги и цены'
+}
+export const FIELDS: Record<TTrainerField, string> = {
+	WEIGHT_LOSS: 'похудение',
+	MASS: 'набор массы',
+	STRENGTH: 'сила',
+	GLUTES: 'ягодицы',
+	NUTRITION: 'питание',
+	POSTPARTUM: 'после родов',
+	REHAB: 'реабилитация',
+	POSTURE: 'осанка',
+	STRETCHING: 'растяжка',
+	FUNCTIONAL: 'функциональный тренинг'
 }
 export const INVITES: Record<TInviteStatus, string> = {
 	REGISTERED: 'Ещё не оплатил',

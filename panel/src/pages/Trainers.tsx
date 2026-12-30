@@ -88,21 +88,18 @@ export const Trainers = () => {
 					{
 						title: 'Документы',
 						cell: ({ trainerInfo }) =>
-							!trainerInfo
-								? 'анкета не заполнена'
-								: trainerInfo.educationCertificate
-									? 'есть'
-									: 'нет'
+							!trainerInfo ? 'анкета не заполнена' : trainerInfo.documents || 'нет'
 					},
 					{
 						title: 'Статус',
-						cell: ({ blockedAt, trainerInfo }) => (
+						cell: ({ blockedAt, isTrainerDraft, trainerInfo }) => (
 							<span className='inline-flex flex-wrap gap-1 max-md:justify-end'>
 								{blockedAt ? (
 									<Badge tone='red'>Заблокирован</Badge>
 								) : (
 									<CheckBadge status={trainerInfo?.checkStatus ?? 'NONE'} />
 								)}
+								{isTrainerDraft && <Badge tone='grey'>Ещё не в каталоге</Badge>}
 								{trainerInfo?.isHidden && <Badge tone='grey'>Не в каталоге</Badge>}
 							</span>
 						)

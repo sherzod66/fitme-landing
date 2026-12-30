@@ -7,6 +7,9 @@ const FILES = API.replace(/\/api\/?$/, '/uploads')
 export const fileUrl = (path?: string | null) =>
 	!path ? null : /^https?:/.test(path) ? path : FILES + path
 
+/** Документы, голосовые и видео: ссылка с подписью, она действует два дня */
+export const mediaUrl = (path: string) => API + path
+
 const MESSAGES: Record<string, string> = {
 	'You have no rights': 'У вашей роли нет доступа к этому действию.',
 	'Invalid OTP': 'Код не подходит. Проверьте последнее письмо или запросите новый код.',
