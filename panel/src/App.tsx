@@ -41,6 +41,13 @@ const Ads = page(() => import('./pages/Ads'), 'Ads')
 const Bases = page(() => import('./pages/Bases'), 'Bases')
 const Staff = page(() => import('./pages/Staff'), 'Staff')
 const StaffCard = page(() => import('./pages/StaffCard'), 'StaffCard')
+const Marathons = page(() => import('./marathon/Marathons'), 'Marathons')
+const Requests = page(() => import('./marathon/Requests'), 'Requests')
+const Doubts = page(() => import('./marathon/Doubts'), 'Doubts')
+const MarathonForm = page(() => import('./marathon/MarathonForm'), 'MarathonForm')
+const MarathonTasks = page(() => import('./marathon/MarathonTasks'), 'MarathonTasks')
+const MarathonCard = page(() => import('./marathon/MarathonCard'), 'MarathonCard')
+const MemberCard = page(() => import('./marathon/MemberCard'), 'MemberCard')
 const Journal = page(() => import('./pages/Journal'), 'Journal')
 
 const Allowed = ({ section, children }: { section: TSection; children: ReactNode }) =>
@@ -191,6 +198,38 @@ export const App = () => {
 						<Route
 							path='/bases/:kind'
 							element={open('programs', <Bases />)}
+						/>
+						<Route
+							path='/marathons'
+							element={open('marathons', <Marathons />)}
+						/>
+						<Route
+							path='/marathons/requests'
+							element={open('marathons', <Requests />)}
+						/>
+						<Route
+							path='/marathons/doubts'
+							element={open('marathons', <Doubts />)}
+						/>
+						<Route
+							path='/marathons/new'
+							element={open('marathons', <MarathonForm />)}
+						/>
+						<Route
+							path='/marathons/:id/edit'
+							element={open('marathons', <MarathonForm />)}
+						/>
+						<Route
+							path='/marathons/:id/tasks'
+							element={open('marathons', <MarathonTasks />)}
+						/>
+						<Route
+							path='/marathons/:id/members/:memberId'
+							element={open('marathons', <MemberCard />)}
+						/>
+						<Route
+							path='/marathons/:id/:tab?'
+							element={open('marathons', <MarathonCard />)}
 						/>
 						<Route
 							path='/staff'

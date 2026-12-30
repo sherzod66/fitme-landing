@@ -17,7 +17,8 @@ const GOODS: Record<TProductKind, string> = {
 	WORKOUT_PLAN: 'Программы тренировок',
 	NUTRITION_PLAN: 'Планы питания',
 	COACHING: 'Услуги тренеров',
-	TRAINER_TARIFF: 'Тарифы тренеров'
+	TRAINER_TARIFF: 'Тарифы тренеров',
+	MARATHON: 'Участие в марафонах'
 }
 
 const targetOf = ({ product, plan, trainer }: TPromoCode) => {
@@ -233,6 +234,7 @@ const PromoDialog = ({ onClose }: { onClose: () => void }) => {
 							<option value='WORKOUT_PLAN'>{GOODS.WORKOUT_PLAN}</option>
 							<option value='NUTRITION_PLAN'>{GOODS.NUTRITION_PLAN}</option>
 							<option value='TRAINER_TARIFF'>{GOODS.TRAINER_TARIFF}</option>
+							<option value='MARATHON'>{GOODS.MARATHON}</option>
 							<option value='TRAINER'>Программы и планы одного тренера</option>
 						</select>
 					)}
@@ -287,7 +289,18 @@ const PromoDialog = ({ onClose }: { onClose: () => void }) => {
 	)
 }
 
-const TrainerField = ({ value, onChange }: { value: string; onChange: (id: string) => void }) => {
+export const TrainerField = ({
+	value,
+	hint = 'Скидку даёт сам тренер: она уменьшит его доход, а не доход FIT.ME.',
+	chosen,
+	onChange
+}: {
+	value: string
+	hint?: string
+	/** Уже выбранный тренер: его может не быть среди найденных */
+	chosen?: { id: string; name: string } | null
+	onChange: (id: string) => void
+}) => {
 	const [term, setTerm] = useState('')
 	const searchTerm = useDelayed(term.trim())
 	const { data } = usePage<TTrainerRow>('/trainers', { filter: 'ALL', searchTerm }, 1)
@@ -295,7 +308,7 @@ const TrainerField = ({ value, onChange }: { value: string; onChange: (id: strin
 		<div className='grid gap-2'>
 			<Field
 				label='Тренер'
-				hint='Скидку даёт сам тренер: она уменьшит его доход, а не доход FIT.ME.'
+				hint={hint}
 			>
 				{id => (
 					<input
@@ -305,7 +318,7 @@ const TrainerField = ({ value, onChange }: { value: string; onChange: (id: strin
 						value={term}
 						onChange={({ target }) => {
 							setTerm(target.value)
-							onChange('')
+							if (!chosen) onChange('')
 						}}
 						className='input'
 					/>
@@ -320,6 +333,9 @@ const TrainerField = ({ value, onChange }: { value: string; onChange: (id: strin
 				<option value=''>
 					{data?.items.length === 0 ? 'Никого не нашли' : 'Выберите тренера'}
 				</option>
+				{chosen && !data?.items.some(({ id }) => id === chosen.id) && (
+					<option value={chosen.id}>{chosen.name}</option>
+				)}
 				{data?.items.map(({ id, name }) => (
 					<option
 						key={id}

@@ -423,7 +423,11 @@ export const Person = ({
 		/>
 		<span className='min-w-0'>
 			<span className='block break-words font-semibold'>{name}</span>
-			{hint && <span className='block break-all text-sm font-normal text-ink-soft'>{hint}</span>}
+			{hint && (
+				<span className='block [overflow-wrap:anywhere] text-sm font-normal text-ink-soft'>
+					{hint}
+				</span>
+			)}
 		</span>
 	</span>
 )

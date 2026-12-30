@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { get } from '../api'
 import { PAGE_SIZE, useList } from '../hooks'
 import { useStaff } from '../session'
-import { COMPLAINT_REASONS, dateTime, nameOf } from '../texts'
+import { COMPLAINT_REASONS, MARATHON_SUBJECTS, dateTime, nameOf } from '../texts'
 import type { TComplaint } from '../types'
 import { Badge, Button, ButtonLink, Card, Notice, PageHead, Skeleton, Tabs } from '../ui'
 
@@ -36,6 +36,30 @@ export const Complaints = () => {
 			</Link>
 		)
 	}
+	const inMarathon = ({ kind, marathon, title, targetUser }: TComplaint) => (
+		<>
+			{kind === 'MARATHON' ? 'Марафон' : `${MARATHON_SUBJECTS[kind]} в марафоне`}{' '}
+			{marathon ? (
+				rights.marathons === 'none' ? (
+					<b>«{nameOf(marathon.name)}»</b>
+				) : (
+					<Link
+						to={`/marathons/${marathon.id}`}
+						className={LINK}
+					>
+						«{nameOf(marathon.name)}»
+					</Link>
+				)
+			) : (
+				'(удалён)'
+			)}
+			{kind !== 'MARATHON' && (
+				<>
+					: «{nameOf(title)}», {targetUser ? person(targetUser) : 'аккаунт удалён'}
+				</>
+			)}
+		</>
+	)
 	const content = ({ workoutPlan, nutritionPlan, title }: TComplaint) => {
 		const plan = workoutPlan ?? nutritionPlan
 		const kind = workoutPlan ? 'workout' : 'nutrition'
@@ -54,7 +78,7 @@ export const Complaints = () => {
 		<>
 			<PageHead
 				title='Жалобы'
-				hint='Жалобы на людей и на программы. Откройте жалобу, чтобы увидеть занятия, оплату и принять решение.'
+				hint='Жалобы на людей, программы и марафоны. Откройте жалобу, чтобы увидеть занятия, оплату и принять решение.'
 			/>
 			<div className='mb-4'>
 				<Tabs
@@ -79,18 +103,24 @@ export const Complaints = () => {
 								<div className='min-w-0'>
 									<Badge tone='red'>{COMPLAINT_REASONS[item.reason] ?? item.reason}</Badge>
 									<p className='mt-2'>
-										{item.kind === 'TRAINER'
-											? 'Работа тренера: '
-											: item.kind === 'CHAT'
-												? 'Переписка с человеком: '
-												: item.kind === 'WORKOUT_PLAN'
-													? 'Программа: '
-													: 'План питания: '}
-										{item.kind === 'CHAT' || item.kind === 'TRAINER'
-											? item.targetUser
-												? person(item.targetUser)
-												: 'аккаунт удалён'
-											: content(item)}
+										{item.kind.startsWith('MARATHON') ? (
+											inMarathon(item)
+										) : (
+											<>
+												{item.kind === 'TRAINER'
+													? 'Работа тренера: '
+													: item.kind === 'CHAT'
+														? 'Переписка с человеком: '
+														: item.kind === 'WORKOUT_PLAN'
+															? 'Программа: '
+															: 'План питания: '}
+												{item.kind === 'CHAT' || item.kind === 'TRAINER'
+													? item.targetUser
+														? person(item.targetUser)
+														: 'аккаунт удалён'
+													: content(item)}
+											</>
+										)}
 									</p>
 									{item.text && (
 										<p className='mt-1 whitespace-pre-line break-words'>«{item.text}»</p>

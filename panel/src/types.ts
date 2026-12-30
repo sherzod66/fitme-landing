@@ -61,7 +61,7 @@ export type TPage<T, F extends string = never> = {
 }
 
 export type TPremiumSource =
-	'PAYME' | 'OCTO' | 'APPLE' | 'ADMIN' | 'ONBOARDING' | 'REFERRAL' | 'OTHER'
+	'PAYME' | 'OCTO' | 'APPLE' | 'ADMIN' | 'ONBOARDING' | 'REFERRAL' | 'MARATHON' | 'OTHER'
 
 type TPerson = {
 	id: string
@@ -313,7 +313,15 @@ export type TJournalRow = {
 export type TComplaint = {
 	id: string
 	createdAt: string
-	kind: 'CHAT' | 'TRAINER' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN'
+	kind:
+		| 'CHAT'
+		| 'TRAINER'
+		| 'WORKOUT_PLAN'
+		| 'NUTRITION_PLAN'
+		| 'MARATHON'
+		| 'MARATHON_POST'
+		| 'MARATHON_COMMENT'
+		| 'MARATHON_MESSAGE'
 	reason: string
 	text: string | null
 	title: TText | null
@@ -322,6 +330,7 @@ export type TComplaint = {
 	targetUser: { id: string; name: string; role: TRole } | null
 	workoutPlan: { id: string; isHidden: boolean } | null
 	nutritionPlan: { id: string; isHidden: boolean } | null
+	marathon: { id: string; name: TText } | null
 }
 
 export type TDecision = 'EXTENDED' | 'STOPPED' | 'SOLVED' | 'DECLINED'
@@ -621,6 +630,8 @@ export type TCounters = {
 	/** Приглашения, которые ждут проверки */
 	invites: number
 	checks: { reviews: number; results: number; complaints: number }
+	/** Марафоны на проверке, заявки блогеров и спорные отчёты */
+	marathons: number
 }
 
 export type TFullText = Record<TLanguage, string>
@@ -716,7 +727,7 @@ export type TMailing = {
 
 export type TPaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELED' | 'REFUNDED'
 export type TProductKind =
-	'SUBSCRIPTION' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN' | 'COACHING' | 'TRAINER_TARIFF'
+	'SUBSCRIPTION' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN' | 'COACHING' | 'TRAINER_TARIFF' | 'MARATHON'
 export type TSmallPerson = { id: string; name: string; avatar: string | null }
 export type TPaymentRow = {
 	id: string
@@ -886,4 +897,208 @@ export type TPayRules = {
 	planPriceMin: number
 	planPriceMax: number
 	applePrices: { price: number; productId: string }[]
+}
+
+export type TMarathonKind = 'PRO' | 'MASS'
+export type TPhase = 'DRAFT' | 'WAITING' | 'JOINING' | 'SOON' | 'RUNNING' | 'FINISHED' | 'CANCELED'
+export type TGoal = 'LOSS' | 'GAIN' | 'ANY'
+export type TTaskOfDay =
+	| 'CHECK'
+	| 'MEASURE'
+	| 'WORKOUT'
+	| 'FOOD'
+	| 'WATER'
+	| 'FOOD_PHOTO'
+	| 'BODY_PHOTO'
+	| 'VIDEO'
+	| 'STEPS'
+export type TMarathonCard = {
+	id: string
+	kind: TMarathonKind
+	isFitMe: boolean
+	name: TText
+	image: string | null
+	owner: TSmallPerson | null
+	phase: TPhase
+	startsAt: string
+	endsAt: string
+	joinUntil: string
+	days: number
+	/** До старта ноль и меньше */
+	day: number
+	price: number
+	hasPrices: boolean
+	members: number
+	places: number | null
+	left: number | null
+}
+export type TMarathonRow = TMarathonCard & {
+	isAutoCheck: boolean
+	isFeatured: boolean
+	isBannerAsked: boolean
+	sentAt: string | null
+	reason: string | null
+}
+export type TMarathonTab = 'RUNNING' | 'JOINING' | 'WAITING' | 'FINISHED' | 'DRAFT'
+export type TMarathonPage = {
+	items: TMarathonRow[]
+	count: number
+	running: number
+	joining: number
+	waiting: number
+	drafts: number
+	requests: number
+	doubts: number
+	/** Просят место на главном экране */
+	banners: number
+}
+export type TMarathonTask = {
+	id: string
+	day: number
+	kind: TTaskOfDay
+	text: TText | null
+	link: string | null
+	target: number | null
+	points: number
+}
+export type TMarathonCheck =
+	'name' | 'about' | 'dates' | 'packages' | 'places' | 'prices' | 'tasks' | 'programs'
+export type TMarathonFull = TMarathonRow & {
+	ownerId: string | null
+	about: TText
+	code: string
+	earlyPercent: number
+	earlyUntil: string | null
+	premiumPercent: number
+	isByRequest: boolean
+	isListed: boolean
+	givesPremium: boolean
+	rewardDays: number
+	allowedMisses: number
+	showRating: boolean
+	teamSize: number
+	isFeedOpen: boolean
+	ownerShare: number | null
+	packages: {
+		id: string
+		name: TText
+		about: TText | null
+		price: number
+		places: number | null
+		hasCoach: boolean
+		isViewer: boolean
+		members: number
+	}[]
+	streams: {
+		id: string
+		goal: TGoal
+		workoutPlanId: string | null
+		nutritionPlanId: string | null
+		workoutPlan: { id: string; title: TText } | null
+		nutritionPlan: { id: string; name: TText } | null
+	}[]
+	tasks: TMarathonTask[]
+	promo: { code: string; percent: number; limit: number | null; expiresAt: string; used: number }[]
+	checks: { key: TMarathonCheck; isDone: boolean }[]
+}
+export type TMarathonDesk = {
+	phase: TPhase
+	day: number
+	days: number
+	members: number
+	viewers: number
+	requests: number
+	waiting: number
+	sentToday: number
+	missedToday: number
+	finishers: number
+	averageWeight: number | null
+	visits: number
+	sources: { source: string; count: number }[]
+	active: { day: number; active: number }[]
+	paid: number
+	income: number
+	share: number
+	teamSize: number
+}
+export type TMemberTab = 'JOINED' | 'REQUESTED' | 'LEFT'
+type TTaskGroups = Partial<Record<'workouts' | 'food' | 'body' | 'other', number>>
+export type TMember = {
+	id: string
+	person: TSmallPerson
+	status: string
+	note: string | null
+	createdAt: string
+	package: { id: string; name: TText; isViewer: boolean }
+	stream: { id: string; goal: TGoal }
+	team: { id: string; number: number; name: string | null } | null
+	points: number
+	done: number
+	misses: number
+	lastReportAt: string | null
+	isFinisher: boolean
+	weightChange: number | null
+	waistChange: number | null
+	groups: TTaskGroups
+}
+export type TMembersPage = { items: TMember[]; count: number; total: TTaskGroups }
+export type TReport = {
+	id: string
+	createdAt: string
+	updatedAt: string
+	status: 'PART' | 'SENT' | 'ACCEPTED' | 'RETURNED'
+	text: string | null
+	value: number | null
+	comment: string | null
+	media: { id: string; kind: 'PHOTO' | 'VIDEO' | 'VOICE'; path: string }[]
+	task: Omit<TMarathonTask, 'link'>
+}
+export type TMemberCard = Omit<TMember, 'groups'> & {
+	place: number
+	tasks: number
+	reports: TReport[]
+}
+export type TTeams = {
+	teamSize: number
+	teams: {
+		id: string
+		number: number
+		name: string | null
+		points: number
+		place: number
+		people: TTeamPerson[]
+	}[]
+	free: TTeamPerson[]
+}
+export type TTeamPerson = {
+	id: string
+	teamId: string | null
+	points: number
+	isCaptain: boolean
+	person: TSmallPerson
+}
+export type TPost = {
+	id: string
+	text: TText
+	image: string | null
+	publishAt: string
+	isPinned: boolean
+	isPush: boolean
+	author: TSmallPerson | null
+	media: { kind: 'PHOTO' | 'VIDEO' | 'VOICE'; path: string } | null
+	likes: number
+	comments: number
+}
+export type TMarathonRequest = {
+	id: string
+	createdAt: string
+	status: 'WAITING' | 'ACCEPTED' | 'DECLINED'
+	name: string
+	page: string
+	followers: number
+	startsAt: string
+	idea: string
+	isPaid: boolean
+	answer: string | null
+	user: TSmallPerson
 }

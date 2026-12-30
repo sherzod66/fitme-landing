@@ -19,6 +19,7 @@ import {
 	ShieldCheck,
 	Star,
 	TrendingUp,
+	Trophy,
 	Users
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -62,6 +63,14 @@ const ITEMS: TItem[] = [
 	{ to: '/users', base: '/users', text: 'Пользователи', icon: Users, section: 'users' },
 	{ to: '/trainers', base: '/trainers', text: 'Тренеры', icon: ShieldCheck, section: 'trainers' },
 	{ to: '/plans/workout', base: '/plans', text: 'Программы', icon: Dumbbell, section: 'programs' },
+	{
+		to: '/marathons',
+		base: '/marathons',
+		text: 'Марафоны',
+		icon: Trophy,
+		section: 'marathons',
+		count: ({ marathons }) => marathons
+	},
 	{ to: '/bases/exercises', base: '/bases', text: 'Базы', icon: Apple, section: 'programs' },
 	{
 		to: '/moderation',

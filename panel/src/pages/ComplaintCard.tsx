@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { get, mediaUrl, patch, post } from '../api'
@@ -11,6 +11,7 @@ import { useCanEdit, useStaff } from '../session'
 import {
 	COMPLAINT_REASONS,
 	DECISIONS,
+	MARATHON_SUBJECTS,
 	ago,
 	date,
 	dateTime,
@@ -87,6 +88,23 @@ export const ComplaintCard = () => {
 						<Facts
 							items={[
 								['Автор', person(author)],
+								...(data.marathon
+									? ([
+											[
+												'Марафон',
+												rights.marathons === 'none' ? (
+													nameOf(data.marathon.name)
+												) : (
+													<Link
+														to={`/marathons/${data.marathon.id}`}
+														className={LINK}
+													>
+														{nameOf(data.marathon.name)}
+													</Link>
+												)
+											]
+										] as [string, ReactNode][])
+									: []),
 								plan
 									? [
 											workoutPlan ? 'Программа' : 'План питания',
@@ -117,6 +135,12 @@ export const ComplaintCard = () => {
 							]}
 						/>
 					</Card>
+					{MARATHON_SUBJECTS[data.kind] && (
+						<Subject
+							complaint={data}
+							canEdit={canEdit && !data.isResolved}
+						/>
+					)}
 					{trainerId && (
 						<Card title='Занятия с тренером'>
 							{coachings.length ? (
@@ -290,6 +314,30 @@ const Decide = ({
 				</div>
 			</form>
 		</Dialog>
+	)
+}
+
+/** Слова сохранены в самой жалобе, поэтому видны, даже если автор уже всё удалил */
+const Subject = ({ complaint, canEdit }: { complaint: TComplaintCard; canEdit: boolean }) => {
+	const erase = useAction(() => post(`/complaints/${complaint.id}/erase`), 'Удалено у всех')
+	return (
+		<Card title={`${MARATHON_SUBJECTS[complaint.kind]} в марафоне`}>
+			<p className='whitespace-pre-line break-words'>
+				{complaint.title ? `«${nameOf(complaint.title)}»` : 'Без текста: только фото или видео.'}
+			</p>
+			{canEdit && (
+				<div className='mt-4'>
+					<Button
+						look='danger'
+						disabled={erase.isSuccess}
+						isBusy={erase.isPending}
+						onClick={() => erase.mutate(undefined)}
+					>
+						{erase.isSuccess ? 'Удалено' : 'Удалить у всех'}
+					</Button>
+				</div>
+			)}
+		</Card>
 	)
 }
 

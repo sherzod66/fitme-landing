@@ -64,6 +64,7 @@ export const SOURCES: Record<TPremiumSource, string> = {
 	ADMIN: 'выдан сотрудником',
 	ONBOARDING: 'подарок за знакомство',
 	REFERRAL: 'за приглашение друга',
+	MARATHON: 'за марафон',
 	OTHER: 'источник неизвестен'
 }
 export const CHECKS: Record<TCheck, string> = {
@@ -231,7 +232,8 @@ export const PRODUCTS: Record<TProductKind, string> = {
 	WORKOUT_PLAN: 'Программа тренировок',
 	NUTRITION_PLAN: 'План питания',
 	COACHING: 'Услуга тренера',
-	TRAINER_TARIFF: 'Тариф тренера'
+	TRAINER_TARIFF: 'Тариф тренера',
+	MARATHON: 'Участие в марафоне'
 }
 export const FORM_PARTS: Record<TFormPart, string> = {
 	MAIN: 'Основные данные',
@@ -335,7 +337,25 @@ const ACTIONS: Record<string, string> = {
 	'complaint.chat': 'Открыта переписка по жалобе',
 	'complaint.decide': 'Решение по жалобе',
 	'complaint.resolve': 'Жалоба разобрана',
-	'complaint.reopen': 'Жалоба возвращена в работу'
+	'complaint.reopen': 'Жалоба возвращена в работу',
+	'complaint.erase': 'Удалена запись, на которую пожаловались',
+	'marathon.create': 'Создан марафон',
+	'marathon.update': 'Изменён марафон',
+	'marathon.tasks': 'Изменены задания марафона',
+	'marathon.launch': 'Открыт набор в марафон',
+	'marathon.reject': 'Марафон возвращён тренеру',
+	'marathon.cancel': 'Марафон отменён',
+	'marathon.remove': 'Удалён черновик марафона',
+	'marathon.member.add': 'Добавлен участник марафона',
+	'marathon.member.accept': 'Принята заявка в марафон',
+	'marathon.member.decline': 'Отклонена заявка в марафон',
+	'marathon.member.remove': 'Исключён участник марафона',
+	'marathon.report.accept': 'Засчитан отчёт участника',
+	'marathon.report.return': 'Отчёт возвращён участнику',
+	'marathon.post': 'Запись в ленте марафона',
+	'marathon.post.remove': 'Удалена запись из ленты марафона',
+	'marathon.request.accept': 'Принята заявка блогера на марафон',
+	'marathon.request.decline': 'Отклонена заявка блогера на марафон'
 }
 const TARGETS: Record<string, string> = {
 	WORKOUT_PLAN: 'программа',
@@ -353,7 +373,8 @@ const TARGETS: Record<string, string> = {
 	PREMIUM_TARIFF: 'тариф',
 	REVIEW: 'отзыв, автор:',
 	CLIENT_RESULT: 'результат ученика:',
-	COMPLAINT: 'жалоба:'
+	COMPLAINT: 'жалоба:',
+	MARATHON: 'марафон'
 }
 
 export const actionText = ({ action }: TJournalRow) => ACTIONS[action] ?? action
@@ -369,6 +390,12 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 	return targetType === 'USER' ? 'удалённый аккаунт' : '—'
 }
 
+/** На что в марафоне пожаловались */
+export const MARATHON_SUBJECTS: Record<string, string> = {
+	MARATHON_POST: 'Запись',
+	MARATHON_COMMENT: 'Комментарий',
+	MARATHON_MESSAGE: 'Сообщение'
+}
 export const MARATHONS: Record<TTrainerTariff['marathons'], string> = {
 	NONE: 'нет',
 	PRO: 'про-марафоны',
@@ -435,6 +462,8 @@ export const detailsText = ({ action, details }: TJournalRow) => {
 	if (action === 'promo.create') return `скидка ${details.percent}%`
 	if (action === 'materials.translate')
 		return `${details.count} ${plural(Number(details.count), 'место', 'места', 'мест')}`
+	if (action === 'marathon.tasks')
+		return `${details.count} ${plural(Number(details.count), 'задание', 'задания', 'заданий')}`
 	if (action === 'ticket.close') return `№ ${details.number}`
 	if (action === 'mailing.send') return dateTime(String(details.sendAt))
 	if (action === 'task.done') return TASK_RESULTS[details.result as TTaskResult]
