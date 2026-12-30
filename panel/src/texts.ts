@@ -175,7 +175,8 @@ export const SCREENS: Record<string, string> = {
 	ONBOARDING: 'Знакомство с FIT.ME',
 	MY_TRAINER: 'Мой тренер',
 	WEEKS: 'Анализ по неделям',
-	ACHIEVEMENTS: 'Достижения'
+	ACHIEVEMENTS: 'Достижения',
+	LEAGUE: 'Лиги'
 }
 /** Когда срабатывает правило. {n} — число дней */
 export const TRIGGERS: Record<string, { name: string; when: (days: number) => string }> = {
@@ -309,6 +310,7 @@ const ACTIONS: Record<string, string> = {
 	'premium-tariff.create': 'Создан тариф Premium',
 	'premium-tier.update': 'Изменён состав тарифа Premium',
 	'challenge.settings': 'Изменены условия челленджа',
+	'league.settings': 'Изменены настройки лиг',
 	'challenge.pass': 'Челлендж засчитан',
 	'challenge.fail': 'Челлендж не засчитан',
 	'challenge.restore': 'Premium возвращён после челленджа',

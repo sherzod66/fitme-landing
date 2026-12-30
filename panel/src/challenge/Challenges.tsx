@@ -8,9 +8,10 @@ import type { TChallengeRow, TChallengeStats } from '../types'
 import { Badge, Card, Facts, PageHead, Pager, Person, SearchBox, Table, Tabs } from '../ui'
 
 import { ChallengeRules } from './ChallengeRules'
+import { League } from './League'
 import { STATUSES, TIERS } from './shared'
 
-type TFilter = 'ACTIVE' | 'REVIEW' | 'DONE' | 'RULES'
+type TFilter = 'ACTIVE' | 'REVIEW' | 'DONE' | 'RULES' | 'LEAGUE'
 
 const share = (part: number, all: number) =>
 	all ? `${number(part)} (${Math.round((part / all) * 100)}%)` : '0'
@@ -37,12 +38,15 @@ export const Challenges = () => {
 						{ value: 'REVIEW', text: 'Ждут проверки', count: stats?.review },
 						{ value: 'ACTIVE', text: 'Идут', count: stats?.active },
 						{ value: 'DONE', text: 'Закончились' },
-						{ value: 'RULES', text: 'Условия' }
+						{ value: 'RULES', text: 'Условия' },
+						{ value: 'LEAGUE', text: 'Лиги' }
 					]}
 				/>
 			</div>
 			{filter === 'RULES' ? (
 				<ChallengeRules />
+			) : filter === 'LEAGUE' ? (
+				<League />
 			) : (
 				<List
 					filter={filter}
@@ -57,7 +61,7 @@ const List = ({
 	filter,
 	stats
 }: {
-	filter: Exclude<TFilter, 'RULES'>
+	filter: Exclude<TFilter, 'RULES' | 'LEAGUE'>
 	stats?: TChallengeStats
 }) => {
 	const { searchTerm, page, change } = useList<TFilter>(filter)
