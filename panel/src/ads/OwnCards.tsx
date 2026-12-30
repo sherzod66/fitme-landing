@@ -9,17 +9,17 @@ import { useAction } from '../hooks'
 import { useCanEdit } from '../session'
 import { LANGUAGES, shortDate } from '../texts'
 import type { TAd, TLanguage } from '../types'
-import { Badge, Button, Dialog, Field, Notice, PageHead, Skeleton } from '../ui'
+import { Badge, Button, Dialog, Field, Notice, Skeleton } from '../ui'
 
 const CODES = Object.keys(LANGUAGES) as TLanguage[]
 type TOpen = { ad: TAd | null; isRemove?: boolean } | null
 
-export const Ads = () => {
+export const OwnCards = () => {
 	const canEdit = useCanEdit('ads')
 	const [open, setOpen] = useState<TOpen>(null)
 	const { data, error } = useQuery({ queryKey: ['/ads'], queryFn: () => get<TAd[]>('/ads') })
 	const close = () => setOpen(null)
-	const erase = useAction((id: string) => remove(`/ads/${id}`), 'Реклама удалена', close)
+	const erase = useAction((id: string) => remove(`/ads/${id}`), 'Карточка удалена', close)
 	const show = useAction(
 		({ id, image, video, link, isActive }: TAd) =>
 			put(`/ads/${id}`, { image: fullText(image), video, link, isActive: !isActive }),
@@ -27,21 +27,21 @@ export const Ads = () => {
 	)
 	return (
 		<>
-			<PageHead
-				title='Реклама'
-				hint='Картинки и короткие видео, которые сменяют друг друга на главном экране приложения.'
-				action={
-					canEdit && (
-						<Button
-							look='main'
-							onClick={() => setOpen({ ad: null })}
-						>
-							<Plus size={18} />
-							Добавить рекламу
-						</Button>
-					)
-				}
-			/>
+			<div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+				<p className='max-w-2xl text-ink-soft'>
+					Собственные картинки и короткие видео FIT.ME, которые сменяют друг друга на главном
+					экране.
+				</p>
+				{canEdit && (
+					<Button
+						look='main'
+						onClick={() => setOpen({ ad: null })}
+					>
+						<Plus size={18} />
+						Добавить карточку
+					</Button>
+				)}
+			</div>
 			{error ? (
 				<Notice>{error.message}</Notice>
 			) : !data ? (
@@ -98,16 +98,16 @@ export const Ads = () => {
 				</ul>
 			) : (
 				<p className='rounded-2xl bg-white px-4 py-12 text-center text-ink-soft'>
-					Рекламы пока нет. На главном экране её место не видно.
+					Карточек пока нет. Если нет и рекламы партнёров, их место на главном экране не видно.
 				</p>
 			)}
 			{open?.isRemove && open.ad ? (
 				<Dialog
-					title='Удалить рекламу?'
+					title='Удалить карточку?'
 					onClose={close}
 				>
 					<p className='mb-4 text-ink-soft'>
-						Вернуть её будет нельзя. Если реклама ещё понадобится, лучше её выключить.
+						Вернуть её будет нельзя. Если карточка ещё понадобится, лучше её выключить.
 					</p>
 					<div className='flex justify-end gap-2'>
 						<Button onClick={close}>Оставить</Button>
@@ -147,7 +147,7 @@ const Preview = ({ ad: { image, video } }: { ad: Pick<TAd, 'image' | 'video'> })
 		) : (
 			<img
 				src={fileUrl(image?.ru) ?? undefined}
-				alt='Реклама'
+				alt='Карточка'
 				loading='lazy'
 				className='h-full w-full object-cover'
 			/>
@@ -176,12 +176,12 @@ const AdForm = ({ ad, onClose }: { ad: TAd | null; onClose: () => void }) => {
 			const body = { ...form, link: form.link.trim(), video: form.video || null }
 			return ad ? put(`/ads/${ad.id}`, body) : post('/ads', body)
 		},
-		'Реклама сохранена',
+		'Карточка сохранена',
 		onClose
 	)
 	return (
 		<Dialog
-			title={ad ? 'Изменить рекламу' : 'Новая реклама'}
+			title={ad ? 'Изменить карточку' : 'Новая карточка'}
 			isForm
 			onClose={onClose}
 		>

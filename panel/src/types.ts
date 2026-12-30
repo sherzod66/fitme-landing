@@ -430,6 +430,8 @@ export type TMonth = {
 	trainers: number
 	/** Тренеры оплатили свои тарифы */
 	tariffs: number
+	/** Партнёры оплатили рекламу */
+	ads: number
 	currencies: { kind: TMoneyKind; currency: string; amount: number; count: number }[]
 	payments: number
 	refunded: number
@@ -656,6 +658,8 @@ export type TCounters = {
 	marathons: number
 	/** Выполненные челленджи со странными записями */
 	challenges: number
+	/** Кампании партнёров, которые ждут утверждения */
+	ads: number
 }
 
 export type TFullText = Record<TLanguage, string>
@@ -1195,4 +1199,51 @@ export type TChallengeStats = {
 	failed: number
 	ended: number
 	paidAgain: number
+}
+
+export type TAdPlaceName = 'HOME' | 'CAROUSEL' | 'FOOD' | 'WORKOUT'
+export type TAdTotal = { shows: number; clicks: number; copies: number }
+export type TAdCampaign = {
+	id: string
+	partnerId: string
+	partner: { id: string; name: string }
+	place: TAdPlaceName
+	title: TText
+	text: TText
+	image: TText | null
+	link: string
+	promoCode: string | null
+	startsOn: string
+	endsOn: string
+	status: 'REVIEW' | 'ACTIVE' | 'PAUSED'
+	cost: number
+	paidOn: string | null
+	total: TAdTotal
+}
+export type TAdCampaignFull = TAdCampaign & {
+	approver: { id: string; name: string } | null
+	approvedAt: string | null
+	/** Сколько разных людей увидели рекламу */
+	people: number
+	days: (TAdTotal & { day: string })[]
+}
+export type TAdPlace = {
+	place: TAdPlaceName
+	isOn: boolean
+	perDay: number
+	running: number
+	shows: number
+	clicks: number
+}
+export type TAdPlaces = { days: number; items: TAdPlace[] }
+export type TAdPartner = {
+	id: string
+	name: string
+	contact: string
+	phone: string
+	contract: string
+	note: string
+	campaigns: number
+	paid: number
+	waiting: number
 }

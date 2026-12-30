@@ -319,9 +319,19 @@ const ACTIONS: Record<string, string> = {
 	'plan.texts': 'Изменены тексты',
 	'plan.create': 'Составление',
 	'plan.update': 'Изменён состав',
-	'ad.create': 'Добавлена реклама',
-	'ad.update': 'Изменена реклама',
-	'ad.remove': 'Удалена реклама',
+	'ad.create': 'Добавлена карточка FIT.ME',
+	'ad.update': 'Изменена карточка FIT.ME',
+	'ad.remove': 'Удалена карточка FIT.ME',
+	'campaign.create': 'Создана рекламная кампания',
+	'campaign.update': 'Изменена рекламная кампания',
+	'campaign.approve': 'Утверждена рекламная кампания',
+	'campaign.pause': 'Рекламная кампания на паузе',
+	'campaign.resume': 'Продолжен показ рекламы',
+	'campaign.remove': 'Удалена рекламная кампания',
+	'partner.create': 'Добавлен партнёр',
+	'partner.update': 'Изменены данные партнёра',
+	'partner.remove': 'Удалён партнёр',
+	'ad-place.update': 'Настроено место показа рекламы',
 	'text.update': 'Исправлен текст приложения',
 	'text.reset': 'Возвращён исходный текст',
 	'material.create': 'Добавление',
@@ -400,13 +410,21 @@ const TARGETS: Record<string, string> = {
 
 export const actionText = ({ action }: TJournalRow) => ACTIONS[action] ?? action
 
-export const targetText = ({ targetType, targetName }: TJournalRow) => {
+const PLACES_OF_ADS: Record<string, string> = {
+	HOME: 'Главная, баннер',
+	CAROUSEL: 'Карусель',
+	FOOD: 'Питание, под дневником',
+	WORKOUT: 'Итог тренировки'
+}
+
+export const targetText = ({ targetType, targetId, targetName }: TJournalRow) => {
 	if (targetType === 'PAYMENT') return `платёж ${targetName}`
 	if (targetName) {
 		const kind = TARGETS[targetType ?? '']
 		if (!kind) return targetName
 		return kind.endsWith(':') ? `${kind} ${targetName}` : `${kind} «${targetName}»`
 	}
+	if (targetType === 'AD_PLACE') return PLACES_OF_ADS[targetId ?? ''] ?? '—'
 	if (targetType === 'CHALLENGE') return 'Premium Challenge'
 	if (targetType === 'REFERRAL') return 'приглашение друга'
 	return targetType === 'USER' ? 'удалённый аккаунт' : '—'
@@ -503,6 +521,8 @@ export const detailsText = ({ action, details }: TJournalRow) => {
 		return `${details.count} ${plural(Number(details.count), 'место', 'места', 'мест')}`
 	if (action === 'marathon.tasks')
 		return `${details.count} ${plural(Number(details.count), 'задание', 'задания', 'заданий')}`
+	if (action === 'ad-place.update')
+		return details.isOn ? `до ${details.perDay} показов в день` : 'выключено'
 	if (action === 'ticket.close') return `№ ${details.number}`
 	if (action === 'mailing.send') return dateTime(String(details.sendAt))
 	if (action === 'task.done') return TASK_RESULTS[details.result as TTaskResult]

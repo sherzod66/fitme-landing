@@ -37,7 +37,9 @@ const Plans = page(() => import('./pages/Plans'), 'Plans')
 const PlanCard = page(() => import('./pages/PlanCard'), 'PlanCard')
 const Builder = page(() => import('./pages/Builder'), 'Builder')
 const Texts = page(() => import('./pages/Texts'), 'Texts')
-const Ads = page(() => import('./pages/Ads'), 'Ads')
+const Ads = page(() => import('./ads/Ads'), 'Ads')
+const CampaignCard = page(() => import('./ads/CampaignCard'), 'CampaignCard')
+const CampaignForm = page(() => import('./ads/CampaignForm'), 'CampaignForm')
 const Bases = page(() => import('./pages/Bases'), 'Bases')
 const Staff = page(() => import('./pages/Staff'), 'Staff')
 const StaffCard = page(() => import('./pages/StaffCard'), 'StaffCard')
@@ -188,6 +190,18 @@ export const App = () => {
 						<Route
 							path='/ads'
 							element={open('ads', <Ads />)}
+						/>
+						<Route
+							path='/ads/new'
+							element={open('ads', <CampaignForm />)}
+						/>
+						<Route
+							path='/ads/:id'
+							element={open('ads', <CampaignCard />)}
+						/>
+						<Route
+							path='/ads/:id/edit'
+							element={open('ads', <CampaignForm />)}
 						/>
 						<Route
 							path='/texts'

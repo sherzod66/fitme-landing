@@ -126,7 +126,14 @@ const ITEMS: TItem[] = [
 		icon: ScrollText,
 		section: 'crm'
 	},
-	{ to: '/ads', base: '/ads', text: 'Реклама', icon: Megaphone, section: 'ads' },
+	{
+		to: '/ads',
+		base: '/ads',
+		text: 'Реклама',
+		icon: Megaphone,
+		section: 'ads',
+		count: ({ ads }) => ads
+	},
 	{
 		to: '/texts',
 		base: '/texts',
