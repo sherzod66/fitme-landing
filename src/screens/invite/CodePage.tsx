@@ -4,7 +4,8 @@ import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
 import StoreButtons from '../../components/ui/StoreButtons'
-import { LANGUAGES } from '../../constants/nav'
+
+import LanguagePicker from './LanguagePicker'
 
 interface IProps {
 	/** Заголовок вкладки браузера */
@@ -23,7 +24,7 @@ interface IProps {
 
 /** Страница ссылки из приложения: код и что с ним делать */
 function CodePage({ pageTitle, title, text, code, label, steps, copyTexts, children }: IProps) {
-	const { t, i18n } = useTranslation()
+	const { t } = useTranslation()
 	useEffect(() => {
 		const previous = document.title
 		document.title = pageTitle
@@ -31,7 +32,6 @@ function CodePage({ pageTitle, title, text, code, label, steps, copyTexts, child
 			document.title = previous
 		}
 	}, [pageTitle])
-	const language = i18n.resolvedLanguage
 
 	const copy = async () => {
 		try {
@@ -45,26 +45,7 @@ function CodePage({ pageTitle, title, text, code, label, steps, copyTexts, child
 	return (
 		<main className='grain relative isolate flex min-h-screen flex-col items-center overflow-hidden bg-ink px-5 pb-20 pt-24 text-white sm:pt-32'>
 			<div className='w-full max-w-md'>
-				<div
-					role='group'
-					aria-label={t('invite.language')}
-					className='mb-10 flex justify-center gap-2'
-				>
-					{LANGUAGES.map(({ code: key, name }) => (
-						<button
-							key={key}
-							type='button'
-							aria-pressed={key === language}
-							onClick={() => i18n.changeLanguage(key)}
-							className={clsx(
-								'min-h-11 rounded-full px-4 text-sm transition-colors',
-								key === language ? 'bg-ink-line text-white' : 'text-muted hover:text-white'
-							)}
-						>
-							{name}
-						</button>
-					))}
-				</div>
+				<LanguagePicker />
 
 				<h1 className='text-center font-premium text-[clamp(1.9rem,8vw,2.75rem)] leading-tight'>
 					{title}

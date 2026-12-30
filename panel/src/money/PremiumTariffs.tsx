@@ -283,6 +283,7 @@ const TierCard = ({
 						'Скидка на программы и марафоны тренеров',
 						perks.trainerDiscount ? `${perks.trainerDiscount}%` : 'нет'
 					],
+					['Посещения залов партнёров в месяц', perks.gymVisits ? String(perks.gymVisits) : 'нет'],
 					['Поддержка без очереди', perks.isPriority ? 'да' : 'нет'],
 					['За выполненный челлендж', days(perks.rewardDays)]
 				]}
@@ -318,6 +319,7 @@ const TierDialog = ({
 		note: fullText(perks.note),
 		photoLimit: String(perks.photoLimit),
 		trainerDiscount: String(perks.trainerDiscount),
+		gymVisits: String(perks.gymVisits),
 		isPriority: perks.isPriority,
 		rewardDays: String(perks.rewardDays),
 		freePhotos: String(freePhotos)
@@ -329,6 +331,7 @@ const TierDialog = ({
 				...form,
 				photoLimit: Number(form.photoLimit),
 				trainerDiscount: Number(form.trainerDiscount),
+				gymVisits: Number(form.gymVisits),
 				rewardDays: Number(form.rewardDays),
 				freePhotos: Number(form.freePhotos)
 			}),
@@ -391,6 +394,13 @@ const TierDialog = ({
 						value={form.rewardDays}
 						isRequired
 						onChange={rewardDays => change({ rewardDays })}
+					/>
+					<NumberField
+						label='Посещений залов в месяц'
+						hint='Во все залы партнёров вместе, от 0 до 31. Сами залы добавляют в разделе «Реклама», на вкладке «Бонусы».'
+						value={form.gymVisits}
+						isRequired
+						onChange={gymVisits => change({ gymVisits })}
 					/>
 				</div>
 				<Check

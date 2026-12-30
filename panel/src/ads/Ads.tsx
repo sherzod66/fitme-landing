@@ -4,6 +4,7 @@ import { useCounters, useList } from '../hooks'
 import { useCanEdit } from '../session'
 import { ButtonLink, PageHead, Tabs } from '../ui'
 
+import { Bonuses } from './Bonuses'
 import { Campaigns } from './Campaigns'
 import { OwnCards } from './OwnCards'
 import { Partners } from './Partners'
@@ -11,6 +12,7 @@ import { Places } from './Places'
 
 const TABS = {
 	CAMPAIGNS: 'Кампании',
+	BONUSES: 'Бонусы',
 	PLACES: 'Места показа',
 	PARTNERS: 'Партнёры',
 	PROMO: 'Промокоды',
@@ -20,22 +22,28 @@ type TTab = keyof typeof TABS
 
 export const Ads = () => {
 	const canEdit = useCanEdit('ads')
-	const waiting = useCounters()?.ads
+	const counters = useCounters()
+	const bonuses = counters?.bonuses ?? 0
+	const waiting = { CAMPAIGNS: (counters?.ads ?? 0) - bonuses, BONUSES: bonuses }
 	const { filter, change } = useList<TTab>('CAMPAIGNS')
 	return (
 		<>
 			<PageHead
 				title='Реклама и партнёры'
-				hint='Рекламу партнёров видят все, и с Premium тоже. В приложении на ней всегда стоит пометка «Реклама · партнёр».'
+				hint={
+					filter === 'BONUSES'
+						? 'Скидки и посещения залов, за которые люди выбирают Plus и Max.'
+						: 'Рекламу партнёров видят все, и с Premium тоже. В приложении на ней всегда стоит пометка «Реклама · партнёр».'
+				}
 				action={
 					canEdit &&
-					filter === 'CAMPAIGNS' && (
+					(filter === 'CAMPAIGNS' || filter === 'BONUSES') && (
 						<ButtonLink
 							look='main'
-							to='/ads/new'
+							to={filter === 'BONUSES' ? '/ads/bonuses/new' : '/ads/new'}
 						>
 							<Plus size={18} />
-							Новая кампания
+							{filter === 'BONUSES' ? 'Новый бонус' : 'Новая кампания'}
 						</ButtonLink>
 					)
 				}
@@ -48,11 +56,13 @@ export const Ads = () => {
 					items={Object.entries(TABS).map(([value, text]) => ({
 						value: value as TTab,
 						text,
-						count: value === 'CAMPAIGNS' && waiting ? waiting : undefined
+						count: waiting[value as keyof typeof waiting] || undefined
 					}))}
 				/>
 			</div>
-			{filter === 'PLACES' ? (
+			{filter === 'BONUSES' ? (
+				<Bonuses />
+			) : filter === 'PLACES' ? (
 				<Places />
 			) : filter === 'PARTNERS' ? (
 				<Partners />

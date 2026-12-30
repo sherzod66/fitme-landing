@@ -23,9 +23,18 @@
 		"cta": "FIT.ME'ni yuklab olish",
 		"stores": "App Store · Google Play",
 		"cards": {
-			"workouts": { "value": "12", "label": "mashg'ulot" },
-			"strength": { "value": "+18%", "label": "kuch" },
-			"consistency": { "value": "86%", "label": "barqarorlik" }
+			"workouts": {
+				"value": "12",
+				"label": "mashg'ulot"
+			},
+			"strength": {
+				"value": "+18%",
+				"label": "kuch"
+			},
+			"consistency": {
+				"value": "86%",
+				"label": "barqarorlik"
+			}
 		}
 	},
 	"training": {
@@ -79,9 +88,17 @@
 			"cardio": "Kardio"
 		},
 		"cards": {
-			"completed": { "title": "Mashg'ulot yakunlandi" },
-			"streak": { "title": "{{days}} kun ketma-ket", "meta": "Barqarorlik" },
-			"record": { "title": "Yangi rekord", "meta": "Yotib ko'tarish · {{weight}} kg" }
+			"completed": {
+				"title": "Mashg'ulot yakunlandi"
+			},
+			"streak": {
+				"title": "{{days}} kun ketma-ket",
+				"meta": "Barqarorlik"
+			},
+			"record": {
+				"title": "Yangi rekord",
+				"meta": "Yotib ko'tarish · {{weight}} kg"
+			}
 		}
 	},
 	"results": {
@@ -267,5 +284,24 @@
 	},
 	"footer": {
 		"rights": "© 2026 FIT.ME. Barcha huquqlar himoyalangan."
+	},
+	"gym": {
+		"pageTitle": "FIT.ME: ruxsatnoma bo'yicha kirish",
+		"title": "FIT.ME mehmonlari",
+		"text": "Telefon kamerasini mehmonning QR-kodiga qarating yoki uning ekranidagi olti raqamni kiriting.",
+		"code": "Mehmon kodi",
+		"mark": "Kirishni belgilash",
+		"ok": "Kirish belgilandi",
+		"okText": "Mehmon: {{name}}. Ismini tekshirib, ichkariga kiriting.",
+		"next": "Keyingi mehmon",
+		"today": "Bugun",
+		"month": "Shu oyda",
+		"wrong": "Kod mos kelmadi. U besh daqiqa va faqat bir marta ishlaydi. Mehmondan yangi kod ochishini so'rang.",
+		"offline": "Aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring.",
+		"tooMany": "Urinishlar juda ko'p. Bir daqiqa kuting.",
+		"closedTitle": "Bu sahifa zal uchun",
+		"closedText": "Uni zal administratori FIT.ME yuborgan havola orqali ochadi. Mehmon bo'lsangiz, ilovadagi kodni qabulxonada ko'rsating.",
+		"oldTitle": "Havola endi ishlamaydi",
+		"oldText": "FIT.ME'dan yangisini so'rang: +998 90 030-37-77."
 	}
 }

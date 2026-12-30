@@ -6,6 +6,7 @@ import FeedbackForm from '../screens/DeleteAccount'
 import PrivacyPolicy from '../screens/Policy'
 import SubscriptionTerms from '../screens/SubscriptionTerms'
 import Auth from '../screens/auth/Auth'
+import Gym from '../screens/gym/Gym'
 import Invite from '../screens/invite/Invite'
 import MarathonLink from '../screens/invite/MarathonLink'
 import PlanLink from '../screens/invite/PlanLink'
@@ -52,6 +53,10 @@ export const router = createBrowserRouter([
 	{
 		path: '/c/:slug',
 		element: <TrainerLink />
+	},
+	{
+		path: '/gym/:key?',
+		element: <Gym />
 	},
 	{
 		path: '/stats',

@@ -659,7 +659,9 @@ export type TCounters = {
 	/** Выполненные челленджи со странными записями */
 	challenges: number
 	/** Кампании партнёров, которые ждут утверждения */
+	/** Кампании и бонусы, которые ждут утверждения */
 	ads: number
+	bonuses: number
 }
 
 export type TFullText = Record<TLanguage, string>
@@ -851,6 +853,8 @@ export type TPremiumTier = {
 	photoLimit: number
 	trainerDiscount: number
 	isPriority: boolean
+	/** Сколько раз в месяц можно бесплатно прийти в залы партнёров */
+	gymVisits: number
 	rewardDays: number
 }
 export type TPremiumTariff = TTariff & {
@@ -1244,6 +1248,35 @@ export type TAdPartner = {
 	contract: string
 	note: string
 	campaigns: number
+	bonuses: number
 	paid: number
 	waiting: number
+}
+export type TPartnerBonus = {
+	id: string
+	partnerId: string
+	partner: { id: string; name: string }
+	kind: 'SHOP' | 'GYM'
+	way: 'CODE' | 'PASS'
+	reason: 'TIER' | 'CHALLENGE'
+	tier: TTier
+	title: TText
+	text: TText
+	address: TText
+	link: string
+	promoCode: string | null
+	visitPrice: number
+	startsOn: string
+	endsOn: string
+	status: 'REVIEW' | 'ACTIVE' | 'PAUSED'
+	/** Сколько человек открыли промокод и сколько раз пришли по пропуску */
+	takers: number
+	visits: number
+}
+export type TPartnerBonusFull = TPartnerBonus & {
+	approver: { id: string; name: string } | null
+	approvedAt: string | null
+	/** Ключ страницы зала. Видят только те, кто может менять бонусы */
+	gymKey: string | null
+	months: { month: string; visits: number; cost: number }[]
 }

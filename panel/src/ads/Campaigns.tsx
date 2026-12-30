@@ -3,17 +3,7 @@ import { nameOf, number, shortDate } from '../texts'
 import type { TAdCampaign } from '../types'
 import { Badge, Pager, SearchBox, Table, Tabs } from '../ui'
 
-import { PLACES, rateOf, stateOf } from './shared'
-
-const STATES = {
-	ALL: 'Все',
-	REVIEW: 'На проверке',
-	RUNNING: 'Идут',
-	PLANNED: 'Ждут начала',
-	PAUSED: 'На паузе',
-	OVER: 'Закончились'
-}
-type TState = keyof typeof STATES
+import { PLACES, STATES, type TState, rateOf, stateOf } from './shared'
 
 /** Все кампании или только те, где есть промокод */
 export const Campaigns = ({ isPromo }: { isPromo: boolean }) => {

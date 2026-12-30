@@ -23,9 +23,18 @@
 		"cta": "Download FIT.ME",
 		"stores": "App Store · Google Play",
 		"cards": {
-			"workouts": { "value": "12", "label": "workouts" },
-			"strength": { "value": "+18%", "label": "strength" },
-			"consistency": { "value": "86%", "label": "consistency" }
+			"workouts": {
+				"value": "12",
+				"label": "workouts"
+			},
+			"strength": {
+				"value": "+18%",
+				"label": "strength"
+			},
+			"consistency": {
+				"value": "86%",
+				"label": "consistency"
+			}
 		}
 	},
 	"training": {
@@ -79,9 +88,17 @@
 			"cardio": "Cardio"
 		},
 		"cards": {
-			"completed": { "title": "Workout done" },
-			"streak": { "title": "{{days}} day streak", "meta": "Consistency" },
-			"record": { "title": "New personal best", "meta": "Bench press · {{weight}} kg" }
+			"completed": {
+				"title": "Workout done"
+			},
+			"streak": {
+				"title": "{{days}} day streak",
+				"meta": "Consistency"
+			},
+			"record": {
+				"title": "New personal best",
+				"meta": "Bench press · {{weight}} kg"
+			}
 		}
 	},
 	"results": {
@@ -267,5 +284,24 @@
 	},
 	"footer": {
 		"rights": "© 2026 FIT.ME. All rights reserved."
+	},
+	"gym": {
+		"pageTitle": "FIT.ME: gym pass check-in",
+		"title": "FIT.ME guests",
+		"text": "Point your phone camera at the guest's QR code or enter the six digits from their screen.",
+		"code": "Guest code",
+		"mark": "Check in",
+		"ok": "Checked in",
+		"okText": "Guest: {{name}}. Check the name and let them in.",
+		"next": "Next guest",
+		"today": "Today",
+		"month": "This month",
+		"wrong": "This code doesn't work. A code lasts five minutes and works only once. Ask the guest to open a new one.",
+		"offline": "No connection. Check your internet and try again.",
+		"tooMany": "Too many attempts. Wait a minute.",
+		"closedTitle": "This page is for gyms",
+		"closedText": "Gym staff open it with a link from FIT.ME. If you are a guest, show the code in the app at the front desk.",
+		"oldTitle": "This link no longer works",
+		"oldText": "Ask FIT.ME for a new one: +998 90 030-37-77."
 	}
 }

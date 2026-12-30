@@ -168,7 +168,7 @@ const PartnerDialog = ({
 					)}
 				</Field>
 				<div className='flex flex-wrap justify-end gap-2'>
-					{partner && !partner.campaigns && (
+					{partner && !partner.campaigns && !partner.bonuses && (
 						<Button
 							look='danger'
 							isBusy={erase.isPending}

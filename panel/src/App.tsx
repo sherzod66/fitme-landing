@@ -39,6 +39,8 @@ const Builder = page(() => import('./pages/Builder'), 'Builder')
 const Texts = page(() => import('./pages/Texts'), 'Texts')
 const Ads = page(() => import('./ads/Ads'), 'Ads')
 const CampaignCard = page(() => import('./ads/CampaignCard'), 'CampaignCard')
+const BonusCard = page(() => import('./ads/BonusCard'), 'BonusCard')
+const BonusForm = page(() => import('./ads/BonusForm'), 'BonusForm')
 const CampaignForm = page(() => import('./ads/CampaignForm'), 'CampaignForm')
 const Bases = page(() => import('./pages/Bases'), 'Bases')
 const Staff = page(() => import('./pages/Staff'), 'Staff')
@@ -190,6 +192,18 @@ export const App = () => {
 						<Route
 							path='/ads'
 							element={open('ads', <Ads />)}
+						/>
+						<Route
+							path='/ads/bonuses/new'
+							element={open('ads', <BonusForm />)}
+						/>
+						<Route
+							path='/ads/bonuses/:id'
+							element={open('ads', <BonusCard />)}
+						/>
+						<Route
+							path='/ads/bonuses/:id/edit'
+							element={open('ads', <BonusForm />)}
 						/>
 						<Route
 							path='/ads/new'
