@@ -87,6 +87,16 @@ export const ButtonLink = ({
 	</Link>
 )
 
+/** Ссылка на файл, который браузер скачает */
+export const ButtonFile = ({ href, children }: { href: string; children: ReactNode }) => (
+	<a
+		href={href}
+		className={clsx(BUTTON, LOOKS.plain)}
+	>
+		{children}
+	</a>
+)
+
 export const Card = ({
 	title,
 	action,

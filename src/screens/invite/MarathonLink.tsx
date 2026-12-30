@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 
 import Layout from '../../components/layout/Layout'
 import { type TMarathonPage, marathonLinkService } from '../../service/marathon-link.service'
@@ -51,7 +51,7 @@ const textOf = (texts: TMarathonPage['about'], language: TLanguage) => {
 
 const Marathon = ({ data, language }: { data: TMarathonPage; language: TLanguage }) => {
 	const { t } = useTranslation()
-	const { image, startsAt, joinUntil, days, price, hasPrices, left, phase, about } = data
+	const { image, startsAt, joinUntil, days, price, hasPrices, left, phase, about, intensive } = data
 	const sum = t('trainer.price', { price: String(price).replace(/\B(?=(\d{3})+$)/g, '\u00a0') })
 	const isOpen = phase === 'JOINING'
 	const facts = [
@@ -97,6 +97,20 @@ const Marathon = ({ data, language }: { data: TMarathonPage; language: TLanguage
 					</div>
 				))}
 			</dl>
+			{!!intensive && (
+				<Link
+					to={`/m/${intensive.code}`}
+					className='mt-6 block rounded-2xl border border-ink-line bg-ink-card p-5 text-[15px] leading-relaxed'
+				>
+					<span className='font-semibold'>{t('marathon.tryTitle')}</span>
+					<span className='mt-1 block text-muted'>
+						{t('marathon.tryText', {
+							days: t('marathon.days', { count: intensive.days }),
+							date: dateText(intensive.startsAt, language)
+						})}
+					</span>
+				</Link>
+			)}
 			{!!textOf(about, language) && (
 				<p className='mt-6 whitespace-pre-line break-words text-[15px] leading-relaxed'>
 					{textOf(about, language)}

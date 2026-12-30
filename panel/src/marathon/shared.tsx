@@ -63,6 +63,10 @@ export const PhaseBadge = ({ phase }: { phase: TPhase }) => (
 export const imageUrl = (path: string | null) =>
 	path?.startsWith('/media/') ? mediaUrl(path) : fileUrl(path)
 
+/** Карточка с QR-кодом: браузер сохраняет её в загрузки */
+export const cardUrl = (code: string, format: 'story' | 'print', language: string) =>
+	mediaUrl(`/marathons/code/${code}/card.png?format=${format}&lang=${language}&save=1`)
+
 export const membersText = ({ members, places }: Pick<TMarathonCard, 'members' | 'places'>) =>
 	places === null ? number(members) : `${number(members)} из ${number(places)}`
 export const priceText = ({ price, hasPrices }: Pick<TMarathonCard, 'price' | 'hasPrices'>) =>

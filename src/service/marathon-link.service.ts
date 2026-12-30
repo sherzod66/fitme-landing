@@ -16,6 +16,8 @@ export type TMarathonPage = {
 	hasPrices: boolean
 	left: number | null
 	owner: { name: string; avatar: string | null } | null
+	/** Бесплатный интенсив, который можно попробовать до оплаты */
+	intensive: { code: string; startsAt: string; days: number } | null
 }
 
 class MarathonLinkService {

@@ -166,7 +166,9 @@
 			"code": "«Menda kod bor» tugmasini bosing va kodni kiriting."
 		},
 		"wrongTitle": "Marafon topilmadi",
-		"wrongText": "Havolani tekshiring yoki uni qayta yuborishni so'rang. Boshqa marafonlarni ilovada topish mumkin."
+		"wrongText": "Havolani tekshiring yoki uni qayta yuborishni so'rang. Boshqa marafonlarni ilovada topish mumkin.",
+		"tryTitle": "Avval bepul sinab ko'ring",
+		"tryText": "Marafondan oldingi intensiv: {{days}}, start: {{date}}. Intensiv sahifasini ochish."
 	},
 	"trainer": {
 		"pageTitle": "{{name}}, FIT.ME murabbiyi",

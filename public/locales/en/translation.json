@@ -166,7 +166,9 @@
 			"code": "Tap “I have a code” and enter the code."
 		},
 		"wrongTitle": "Marathon not found",
-		"wrongText": "Check the link or ask for it again. You can find other marathons in the app."
+		"wrongText": "Check the link or ask for it again. You can find other marathons in the app.",
+		"tryTitle": "Try it for free first",
+		"tryText": "An intensive before the marathon: {{days}}, starts {{date}}. Open the intensive’s page."
 	},
 	"trainer": {
 		"pageTitle": "{{name}}, trainer in FIT.ME",

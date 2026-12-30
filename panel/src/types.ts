@@ -1008,6 +1008,22 @@ export type TMarathonTask = {
 export type TMarathonCheck =
 	'name' | 'about' | 'dates' | 'packages' | 'places' | 'prices' | 'tasks' | 'programs'
 export type TMarathonFull = TMarathonRow & {
+	/** Интенсив: какой платный марафон он помогает попробовать */
+	next: { id: string; name: TText } | null
+	nextPercent: number
+	/** Бесплатный интенсив перед этим марафоном. Пусто: он не нужен или его поздно собирать */
+	intensive: {
+		canCreate: boolean
+		item: {
+			id: string
+			phase: TPhase
+			startsAt: string
+			percent: number
+			visits: number
+			members: number
+			joined: number
+		} | null
+	} | null
 	ownerId: string | null
 	about: TText
 	code: string

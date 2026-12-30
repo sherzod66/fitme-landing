@@ -13,6 +13,7 @@ import { change, date, money, nameOf, number, plural, toInput } from '../texts'
 import type { TMarathonCheck, TMarathonDesk, TMarathonFull } from '../types'
 import {
 	Button,
+	ButtonFile,
 	ButtonLink,
 	Card,
 	Dialog,
@@ -34,6 +35,7 @@ import {
 	KINDS,
 	LIST,
 	PhaseBadge,
+	cardUrl,
 	datesText,
 	imageUrl,
 	membersText,
@@ -160,6 +162,8 @@ const About = ({ marathon }: { marathon: TMarathonFull }) => {
 			</div>
 			<div className='grid gap-4'>
 				<Actions marathon={marathon} />
+				<QrCard marathon={marathon} />
+				<Intensive marathon={marathon} />
 				<Card title='Условия'>
 					<Facts
 						items={[
@@ -522,6 +526,128 @@ const Actions = ({ marathon }: { marathon: TMarathonFull }) => {
 					id={id}
 					onClose={close}
 				/>
+			)}
+		</Card>
+	)
+}
+
+const LANGUAGES = { ru: 'На русском', uz: 'На узбекском', en: 'На английском' }
+
+/** Готовая картинка с названием, датой старта и кодом, который открывает страницу марафона */
+const QrCard = ({ marathon: { code, phase } }: { marathon: TMarathonFull }) => {
+	const [language, setLanguage] = useState('ru')
+	if (!['JOINING', 'SOON', 'RUNNING'].includes(phase)) return null
+	return (
+		<Card title='Карточка с QR-кодом'>
+			<Field label='Язык карточки'>
+				{fieldId => (
+					<select
+						id={fieldId}
+						className='input'
+						value={language}
+						onChange={event => setLanguage(event.target.value)}
+					>
+						{Object.entries(LANGUAGES).map(([value, text]) => (
+							<option
+								key={value}
+								value={value}
+							>
+								{text}
+							</option>
+						))}
+					</select>
+				)}
+			</Field>
+			<div className='mt-4 grid gap-2'>
+				<ButtonFile href={cardUrl(code, 'story', language)}>Скачать для сторис</ButtonFile>
+				<ButtonFile href={cardUrl(code, 'print', language)}>Скачать для печати</ButtonFile>
+			</div>
+		</Card>
+	)
+}
+
+const PERCENTS = [0, 10, 20, 30]
+
+/** Бесплатный интенсив: собрать его или посмотреть, скольких он привёл в платный марафон */
+const Intensive = ({ marathon }: { marathon: TMarathonFull }) => {
+	const { id, next, nextPercent, intensive } = marathon
+	const canEdit = useCanEdit('marathons')
+	const navigate = useNavigate()
+	const [percent, setPercent] = useState(10)
+	const create = useAction(
+		() => post<{ id: string }>(`/marathons/${id}/intensive`, { percent }),
+		'Черновик интенсива готов',
+		draft => navigate(`/marathons/${draft.id}`)
+	)
+	if (next)
+		return (
+			<Card title='Бесплатный интенсив'>
+				<p className='text-ink-soft'>
+					После финала участники получат приглашение в марафон{' '}
+					<Link
+						className={LINK}
+						to={`/marathons/${next.id}`}
+					>
+						{nameOf(next.name)}
+					</Link>
+					{nextPercent > 0 && ` со скидкой ${nextPercent}%`}.
+				</p>
+			</Card>
+		)
+	if (!intensive || (!intensive.item && !canEdit)) return null
+	const { item } = intensive
+	return (
+		<Card title='Бесплатный интенсив'>
+			{item ? (
+				<>
+					<Facts
+						items={[
+							['Состояние', <PhaseBadge phase={item.phase} />],
+							['Старт', date(item.startsAt)],
+							['Скидка участникам', item.percent ? `${item.percent}%` : 'Нет'],
+							['Открыли страницу', number(item.visits)],
+							['Пришли в интенсив', number(item.members)],
+							['Записались в этот марафон', number(item.joined)]
+						]}
+					/>
+					<div className='mt-4'>
+						<ButtonLink to={`/marathons/${item.id}`}>Открыть интенсив</ButtonLink>
+					</div>
+				</>
+			) : (
+				<>
+					<p className='mb-4 text-ink-soft'>
+						Три дня заданий из этого марафона, без оплаты и без его программ. Когда интенсив
+						закончится, участники получат приглашение в марафон.
+					</p>
+					<Field label='Скидка участникам на марафон'>
+						{fieldId => (
+							<select
+								id={fieldId}
+								className='input'
+								value={percent}
+								onChange={event => setPercent(Number(event.target.value))}
+							>
+								{PERCENTS.map(value => (
+									<option
+										key={value}
+										value={value}
+									>
+										{value ? `${value}%` : 'Без скидки'}
+									</option>
+								))}
+							</select>
+						)}
+					</Field>
+					<div className='mt-4'>
+						<Button
+							isBusy={create.isPending}
+							onClick={() => create.mutate(undefined)}
+						>
+							Собрать интенсив
+						</Button>
+					</div>
+				</>
 			)}
 		</Card>
 	)
