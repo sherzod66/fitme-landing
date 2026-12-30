@@ -231,6 +231,8 @@ export type TPlanCard = TPlanRow & {
 		meals: {
 			id: string
 			recommendation: TText
+			recipe: TText | null
+			recipes: TMealRecipe[]
 			products: { id: string; name: TText; amount: number; isCount: boolean }[]
 		}[]
 	}[]
@@ -484,6 +486,14 @@ export type TProgramContent = {
 		}[]
 	}[]
 }
+export type TCookingWay = 'STEW' | 'BOIL' | 'BAKE' | 'FRY' | 'STEAM' | 'RAW'
+export type TMealRecipe = {
+	id: string
+	title: TText
+	text: TText
+	way: TCookingWay
+	minutes: number | null
+}
 export type TNutritionContent = {
 	id: string
 	name: TText
@@ -500,6 +510,7 @@ export type TNutritionContent = {
 			id: string
 			recommendation: TText
 			recipe: TText | null
+			recipes: TMealRecipe[]
 			photo: string | null
 			products: { amount: number; product: Omit<TProduct, 'missing' | 'category'> }[]
 		}[]

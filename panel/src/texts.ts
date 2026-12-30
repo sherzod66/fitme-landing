@@ -1,6 +1,7 @@
 import type {
 	TCheck,
 	TContact,
+	TCookingWay,
 	TDecision,
 	TFormPart,
 	TInviteStatus,
@@ -590,3 +591,13 @@ export const fromInput = (value: string) => new Date(`${value}:00+05:00`).toISOS
 /** Подставляет в готовый текст имя, тариф, дату и имя сотрудника */
 export const fill = (text: string, values: Record<string, string | null | undefined>) =>
 	text.replace(/\{(имя|сотрудник|тариф|дата)\}/g, (slot, key: string) => values[key] || slot)
+
+/** Способы приготовления. Порядок такой же, как в приложении */
+export const COOKING_WAYS: Record<TCookingWay, string> = {
+	STEW: 'Тушить',
+	BOIL: 'Варить',
+	BAKE: 'Запекать',
+	FRY: 'Жарить',
+	STEAM: 'Готовить на пару',
+	RAW: 'Без варки и жарки'
+}

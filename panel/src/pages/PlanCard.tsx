@@ -6,7 +6,7 @@ import { get, mediaUrl, post, put } from '../api'
 import { Missing, PhotoField, TextField, fullText, isNamed } from '../forms'
 import { useAction } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
-import { LEVEL_NAMES, nameOf, number, plural } from '../texts'
+import { COOKING_WAYS, LEVEL_NAMES, nameOf, number, plural } from '../texts'
 import type { TPlanCard, TPlanKind } from '../types'
 import {
 	Badge,
@@ -290,7 +290,7 @@ const Days = ({ plan: { days } }: { plan: TPlanCard }) => (
 								{meals.length} {plural(meals.length, 'приём', 'приёма', 'приёмов')} пищи
 							</span>
 						</summary>
-						{meals.map(({ id, recommendation, products }) => (
+						{meals.map(({ id, recommendation, recipe, recipes, products }) => (
 							<div
 								key={id}
 								className='border-t border-line py-2'
@@ -298,6 +298,18 @@ const Days = ({ plan: { days } }: { plan: TPlanCard }) => (
 								{Object.values(recommendation).some(text => text?.trim()) && (
 									<p className='whitespace-pre-line break-words'>{nameOf(recommendation)}</p>
 								)}
+								{!!recipe && !!(recipe.ru || recipe.uz) && (
+									<p className='whitespace-pre-line break-words'>Рецепт: {nameOf(recipe)}</p>
+								)}
+								{recipes.map(item => (
+									<details key={item.id}>
+										<summary className='cursor-pointer break-words'>
+											{nameOf(item.title)} · {COOKING_WAYS[item.way].toLowerCase()}
+											{!!item.minutes && ` · ${item.minutes} мин`}
+										</summary>
+										<p className='whitespace-pre-line break-words'>{nameOf(item.text)}</p>
+									</details>
+								))}
 								<p className='text-sm text-ink-soft'>
 									{products
 										.map(

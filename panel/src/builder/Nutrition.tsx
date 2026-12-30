@@ -2,8 +2,8 @@ import { Copy, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 
 import { PhotoField, type TFullText, TextField, fullText } from '../forms'
-import { nameOf, number, plural } from '../texts'
-import type { TNutritionContent } from '../types'
+import { COOKING_WAYS, nameOf, number, plural } from '../texts'
+import type { TCookingWay, TNutritionContent } from '../types'
 import { Button, Card, Field } from '../ui'
 
 import {
@@ -27,10 +27,18 @@ type TProductRow = {
 	amount: string
 	product: TNutritionContent['nutrition'][0]['nutritionReceptions'][0]['products'][0]['product']
 }
+type TRecipe = {
+	key: string
+	title: TFullText
+	text: TFullText
+	way: TCookingWay
+	minutes: string
+}
 type TMeal = {
 	key: string
 	recommendation: TFullText
 	recipe: TFullText
+	recipes: TRecipe[]
 	photo: string
 	products: TProductRow[]
 }
@@ -47,7 +55,7 @@ type TForm = {
 	days: { key: string; meals: TMeal[] }[]
 }
 
-const LIMIT = { days: 10, meals: 10, products: 40 }
+const LIMIT = { days: 10, meals: 10, products: 40, recipes: 6, minutes: 600 }
 /** Отклонение от нормы, о котором стоит сказать */
 const TOLERANCE = 0.1
 
@@ -55,8 +63,16 @@ const newMeal = (): TMeal => ({
 	key: newKey(),
 	recommendation: fullText(),
 	recipe: fullText(),
+	recipes: [],
 	photo: '',
 	products: []
+})
+const newRecipe = (): TRecipe => ({
+	key: newKey(),
+	title: fullText(),
+	text: fullText(),
+	way: 'STEW',
+	minutes: ''
 })
 const copyMeal = (meal: TMeal): TMeal => ({ ...meal, key: newKey() })
 
@@ -77,6 +93,13 @@ const toForm = (plan?: TNutritionContent): TForm => ({
 					key: meal.id,
 					recommendation: fullText(meal.recommendation),
 					recipe: fullText(meal.recipe),
+					recipes: meal.recipes.map(({ id, title, text, way, minutes }) => ({
+						key: id,
+						title: fullText(title),
+						text: fullText(text),
+						way,
+						minutes: minutes ? String(minutes) : ''
+					})),
 					photo: meal.photo ?? '',
 					products: meal.products.map(({ amount, product }) => ({
 						amount: String(amount),
@@ -94,9 +117,15 @@ const toBody = ({ days, access, price, ...form }: TForm) => ({
 	proteinPercent: Number(form.proteinPercent),
 	oilPercent: Number(form.oilPercent),
 	days: days.map(({ meals }) => ({
-		meals: meals.map(({ recommendation, recipe, photo, products }) => ({
+		meals: meals.map(({ recommendation, recipe, recipes, photo, products }) => ({
 			recommendation,
 			recipe,
+			recipes: recipes.map(({ title, text, way, minutes }) => ({
+				title,
+				text,
+				way,
+				minutes: Number(minutes) || null
+			})),
 			photo,
 			products: products.map(({ amount, product }) => ({
 				id: product.id,
@@ -121,11 +150,14 @@ const sumOf = (products: TProductRow[]) =>
 		{ calories: 0, protein: 0, oil: 0, carb: 0 }
 	)
 
-const isMealReady = ({ products, recommendation, recipe }: TMeal) =>
+const isRecipeReady = ({ title, text, minutes }: TRecipe) =>
+	isFilled(title) && isFilled(text) && Number(minutes) <= LIMIT.minutes
+const isMealReady = ({ products, recommendation, recipe, recipes }: TMeal) =>
 	products.length > 0 &&
 	products.every(({ amount }) => Number(amount) > 0 && Number(amount) <= 10000) &&
 	!isHalfFilled(recommendation) &&
-	!isHalfFilled(recipe)
+	!isHalfFilled(recipe) &&
+	recipes.every(isRecipeReady)
 const isDayReady = ({ meals }: TForm['days'][0]) => meals.length > 0 && meals.every(isMealReady)
 
 const problemOf = (form: TForm) => {
@@ -143,10 +175,13 @@ const problemOf = (form: TForm) => {
 	if (!meals.length) return `День ${day + 1}: добавьте приём пищи или удалите день.`
 	const index = meals.findIndex(item => !isMealReady(item))
 	const place = `День ${day + 1}, приём пищи ${index + 1}`
-	const { products, recommendation, recipe } = meals[index]
+	const { products, recommendation, recipe, recipes } = meals[index]
 	if (!products.length) return `${place}: добавьте продукты.`
 	if (isHalfFilled(recommendation)) return `${place}: рекомендация нужна на русском и узбекском.`
 	if (isHalfFilled(recipe)) return `${place}: рецепт нужен на русском и узбекском.`
+	const wrong = recipes.findIndex(item => !isRecipeReady(item))
+	if (wrong >= 0)
+		return `${place}, вариант ${wrong + 1}: нужны название и текст на русском и узбекском, а время не больше ${LIMIT.minutes} минут.`
 	return `${place}: укажите количество каждого продукта, не больше 10 000.`
 }
 
@@ -485,7 +520,15 @@ const Meal = ({
 				</Button>
 			)}
 			<details className='mt-4'>
-				<summary className='cursor-pointer font-semibold'>Рекомендация, рецепт и фото</summary>
+				<summary className='cursor-pointer font-semibold'>
+					Рекомендация, рецепты и фото
+					{meal.recipes.length > 0 && (
+						<span className='ml-2 font-normal text-ink-soft'>
+							{meal.recipes.length}{' '}
+							{plural(meal.recipes.length, 'вариант', 'варианта', 'вариантов')} приготовления
+						</span>
+					)}
+				</summary>
 				<div className='mt-4 grid gap-5'>
 					<TextField
 						label='Рекомендация'
@@ -495,10 +538,15 @@ const Meal = ({
 						onChange={recommendation => onChange({ ...meal, recommendation })}
 					/>
 					<TextField
-						label='Рецепт'
+						label='Общий рецепт'
+						hint='Показываем над вариантами. Если вариантов нет, это единственный рецепт.'
 						rows={4}
 						value={meal.recipe}
 						onChange={recipe => onChange({ ...meal, recipe })}
+					/>
+					<Recipes
+						recipes={meal.recipes}
+						onChange={recipes => onChange({ ...meal, recipes })}
 					/>
 					<PhotoField
 						label='Фото блюда'
@@ -522,3 +570,104 @@ const Meal = ({
 		</Card>
 	)
 }
+
+/** Блюда из тех же продуктов: человек выбирает, что ему приготовить сегодня */
+const Recipes = ({
+	recipes,
+	onChange
+}: {
+	recipes: TRecipe[]
+	onChange: (recipes: TRecipe[]) => void
+}) => (
+	<div className='grid gap-3'>
+		<div>
+			<h4 className='font-semibold'>Варианты приготовления</h4>
+			<p className='text-sm text-ink-soft'>
+				Продукты и их количество одни и те же, меняется только способ. Человек выберет сам.
+			</p>
+		</div>
+		{recipes.map((recipe, index) => {
+			const name = `Вариант ${index + 1}`
+			const set = (values: Partial<TRecipe>) =>
+				onChange(replaceAt(recipes, index, item => ({ ...item, ...values })))
+			return (
+				<fieldset
+					key={recipe.key}
+					className='grid min-w-0 gap-4 rounded-xl border border-line p-4'
+				>
+					<legend className='sr-only'>{name}</legend>
+					<div className='flex flex-wrap items-center justify-between gap-2'>
+						<span className='font-semibold'>{name}</span>
+						<span className='flex flex-wrap items-center gap-2'>
+							<Order
+								name={name}
+								index={index}
+								count={recipes.length}
+								onMove={to => onChange(swap(recipes, index, to))}
+							/>
+							<Button
+								look='danger'
+								onClick={() => onChange(removeAt(recipes, index))}
+							>
+								Удалить
+							</Button>
+						</span>
+					</div>
+					<TextField
+						label='Название блюда'
+						maxLength={120}
+						value={recipe.title}
+						onChange={title => set({ title })}
+					/>
+					<div className='grid gap-3 sm:grid-cols-2'>
+						<Field label='Способ'>
+							{id => (
+								<select
+									id={id}
+									value={recipe.way}
+									onChange={({ target }) => set({ way: target.value as TCookingWay })}
+									className='input'
+								>
+									{Object.entries(COOKING_WAYS).map(([way, title]) => (
+										<option
+											key={way}
+											value={way}
+										>
+											{title}
+										</option>
+									))}
+								</select>
+							)}
+						</Field>
+						<Field label='Время, минут'>
+							{id => (
+								<NumberInput
+									id={id}
+									value={recipe.minutes}
+									placeholder='35'
+									maxLength={3}
+									onChange={minutes => set({ minutes })}
+								/>
+							)}
+						</Field>
+					</div>
+					<TextField
+						label='Как готовить'
+						hint='По шагам. Количество продуктов не пишите: порции у каждого человека свои.'
+						rows={5}
+						value={recipe.text}
+						onChange={text => set({ text })}
+					/>
+				</fieldset>
+			)
+		})}
+		{recipes.length < LIMIT.recipes && (
+			<div>
+				<Button onClick={() => onChange([...recipes, newRecipe()])}>
+					<Plus size={18} />
+					Добавить вариант
+				</Button>
+			</div>
+		)}
+	</div>
+)
