@@ -210,10 +210,11 @@ const Messages = ({ messages, readAt }: { messages: TTicketMessage[]; readAt: st
 					)}
 				>
 					{message.isNote && <p className='text-sm font-semibold'>Заметка для своих</p>}
+					{message.isAi && <p className='text-sm font-semibold'>Ответил ИИ-помощник</p>}
 					<p className='whitespace-pre-line break-words'>{message.text}</p>
 					<p className='mt-1 text-xs text-ink-soft'>
 						{[
-							message.isStaff && message.staffName,
+							message.isStaff && !message.isAi && message.staffName,
 							dateTime(message.createdAt),
 							message.isStaff &&
 								!message.isNote &&

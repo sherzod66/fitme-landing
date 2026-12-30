@@ -2,11 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { get, put } from '../api'
+import { Check } from '../forms'
 import { useAction } from '../hooks'
 import type { TTeamSettings } from '../types'
 import { Button, Dialog, Field, Notice, Skeleton } from '../ui'
 
-const FIELDS: [keyof TTeamSettings, string][] = [
+type TKey = Exclude<keyof TTeamSettings, 'aiHelper'>
+const FIELDS: [TKey, string][] = [
 	['trainerCheck', 'Проверка тренера, часов'],
 	['complaint', 'Разбор жалобы, часов'],
 	['support', 'Ответ на обращение, часов'],
@@ -23,7 +25,7 @@ export const DeadlinesDialog = ({ onClose }: { onClose: () => void }) => {
 	})
 	return (
 		<Dialog
-			title='Сроки и рабочее время'
+			title='Сроки, рабочее время и ИИ-помощник'
 			onClose={onClose}
 		>
 			{error ? (
@@ -44,13 +46,14 @@ const Form = ({ settings, onClose }: { settings: TTeamSettings; onClose: () => v
 	const [form, setForm] = useState(() =>
 		Object.fromEntries(FIELDS.map(([key]) => [key, String(settings[key])]))
 	)
+	const [aiHelper, setAiHelper] = useState(settings.aiHelper)
 	const save = useAction(
 		() =>
-			put(
-				'/team-settings',
-				Object.fromEntries(Object.entries(form).map(([key, value]) => [key, Number(value)]))
-			),
-		'Сроки сохранены',
+			put('/team-settings', {
+				...Object.fromEntries(Object.entries(form).map(([key, value]) => [key, Number(value)])),
+				aiHelper
+			}),
+		'Настройки сохранены',
 		onClose
 	)
 	return (
@@ -85,6 +88,21 @@ const Form = ({ settings, onClose }: { settings: TTeamSettings; onClose: () => v
 						)}
 					</Field>
 				))}
+			</div>
+			<div>
+				<Check
+					value={aiHelper}
+					onChange={setAiHelper}
+				>
+					ИИ-помощник отвечает в поддержке первым.
+				</Check>
+				<p className='mt-1 text-sm text-ink-soft'>
+					Он отвечает только на простые вопросы о приложении и только по справке, которую мы ему
+					дали. Вопросы об оплате, доступе, здоровье и всё, в чём он не уверен, сразу попадают к
+					сотруднику. Человек может позвать сотрудника одной кнопкой. Каждый ответ помощника виден в
+					переписке с отметкой. Для работы нужен ключ OpenAI на сервере: ответы оплачиваются по его
+					тарифу.
+				</p>
 			</div>
 			<div className='flex justify-end'>
 				<Button

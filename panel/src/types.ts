@@ -631,6 +631,7 @@ export type TTicketMessage = {
 	createdAt: string
 	isStaff: boolean
 	isNote: boolean
+	isAi?: boolean
 	staffName: string | null
 	text: string
 }
@@ -679,6 +680,7 @@ export type TTeamSettings = {
 	complaint: number
 	support: number
 	payment: number
+	aiHelper: boolean
 }
 export type TTeamFacts = {
 	tickets: number

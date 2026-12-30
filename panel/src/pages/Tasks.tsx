@@ -65,7 +65,9 @@ export const Tasks = () => {
 				}
 				action={
 					<div className='flex flex-wrap gap-2'>
-						{canSetDeadlines && <Button onClick={() => setOpen('deadlines')}>Сроки</Button>}
+						{canSetDeadlines && (
+							<Button onClick={() => setOpen('deadlines')}>Сроки и ИИ-помощник</Button>
+						)}
 						{canCreate && (
 							<Button
 								look='main'
