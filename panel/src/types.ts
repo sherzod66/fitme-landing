@@ -200,6 +200,11 @@ export type TPlanRow = {
 	price: number
 	isPublic: boolean
 	isHidden: boolean
+	/** Проверка программы тренера перед каталогом */
+	moderation: TCheck
+	moderationAt: string | null
+	/** Кому предназначена: всем, ученикам тренера или по ссылке */
+	audience: 'ALL' | 'CLIENTS' | 'LINK'
 	isFree: boolean
 	weeks: number | null
 	level: 'NEWBIE' | 'EXPERIENCED' | 'ADVANCED' | null
@@ -213,6 +218,18 @@ export type TPlanCard = TPlanRow & {
 	description: TText
 	details?: TText | null
 	rules?: TText | null
+	isShared: boolean
+	moderationReason: string | null
+	/** Рацион плана питания по дням */
+	days: {
+		id: string
+		meals: {
+			id: string
+			recommendation: TText
+			products: { id: string; name: TText; amount: number; isCount: boolean }[]
+		}[]
+	}[]
+	checks: { key: 'WEEKS' | 'VIDEOS' | 'DAYS' | 'ABOUT'; done: number; total: number }[]
 	workouts: {
 		id: string
 		weekIndex: number
@@ -223,6 +240,8 @@ export type TPlanCard = TPlanRow & {
 			repetitions: string
 			name: TText | null
 			hasVideo: boolean
+			/** Заполнено, если упражнение добавил сам тренер */
+			own: { video: string; description: TText } | null
 		}[]
 	}[]
 }
@@ -306,7 +325,13 @@ export type TDashboard = {
 	premium: number
 	active: number
 	trainersChecked: number
-	waiting: { trainers: number; complaints: number; unfinished: number }
+	waiting: {
+		trainers: number
+		workouts: number
+		nutrition: number
+		complaints: number
+		unfinished: number
+	}
 }
 
 type TMoneyKind = 'premium' | 'fitme' | 'trainers'
@@ -723,5 +748,7 @@ export type TPayRules = {
 	friendDays: number
 	inviterDays: number
 	rewardsLimit: number
+	planPriceMin: number
+	planPriceMax: number
 	applePrices: { price: number; productId: string }[]
 }

@@ -5,12 +5,13 @@ import { put } from '../api'
 import { Missing } from '../forms'
 import { useAction, useList, usePage } from '../hooks'
 import { useCanEdit } from '../session'
-import { LEVEL_NAMES, money, nameOf, number, plural } from '../texts'
+import { LEVEL_NAMES, ago, money, nameOf, number, plural } from '../texts'
 import type { TPlanKind, TPlanRow } from '../types'
 import { Badge, Button, ButtonLink, PageHead, Pager, Person, SearchBox, Table, Tabs } from '../ui'
 
 const FILTERS = {
 	ALL: 'В каталоге',
+	WAITING: 'На проверке',
 	FITME: 'FIT.ME',
 	TRAINER: 'Тренеров',
 	FREE: 'Бесплатные',
@@ -32,10 +33,26 @@ export const PlanAccess = ({ plan, kind }: { plan: TPlanRow; kind: TPlanKind }) 
 export const PlanState = ({ plan }: { plan: TPlanRow }) =>
 	plan.isHidden ? (
 		<Badge tone='red'>Скрыто</Badge>
+	) : plan.moderation === 'WAITING' ? (
+		<Badge tone='yellow'>{plan.isPublic ? 'В каталоге, изменена' : 'Ждёт проверки'}</Badge>
 	) : plan.isPublic ? (
 		<Badge tone='green'>В каталоге</Badge>
+	) : plan.moderation === 'REJECTED' ? (
+		<Badge tone='red'>Отклонена</Badge>
+	) : plan.audience !== 'ALL' ? (
+		<Badge tone='grey'>{plan.audience === 'LINK' ? 'По ссылке' : 'Для учеников'}</Badge>
 	) : (
 		<Badge tone='yellow'>Черновик</Badge>
+	)
+
+const DAY = 24 * 3600_000
+
+/** Тренеру обещан ответ в течение суток */
+export const Waiting = ({ since }: { since: string | null }) =>
+	since && Date.now() - new Date(since).getTime() > DAY ? (
+		<Badge tone='red'>{ago(since)}, пора ответить</Badge>
+	) : (
+		<>{ago(since)}</>
 	)
 
 export const Plans = () => {
@@ -183,6 +200,14 @@ const List = ({ kind }: { kind: TPlanKind }) => {
 						)
 					},
 					{ title: 'Состояние', cell: plan => <PlanState plan={plan} /> },
+					...(filter === 'WAITING'
+						? [
+								{
+									title: 'Отправлена',
+									cell: ({ moderationAt }: TPlanRow) => <Waiting since={moderationAt} />
+								}
+							]
+						: []),
 					{ title: 'Перевод', cell: ({ missing }) => <Missing languages={missing} /> },
 					{ title: 'Добавили себе', cell: ({ people }) => number(people), isRight: true },
 					...(canEdit

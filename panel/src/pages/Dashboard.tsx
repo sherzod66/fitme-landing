@@ -40,6 +40,18 @@ export const Dashboard = () => {
 			section: 'trainers' as const
 		},
 		{
+			text: 'Программы тренеров ждут проверки',
+			count: data.waiting.workouts,
+			to: '/plans/workout?filter=WAITING',
+			section: 'programs' as const
+		},
+		{
+			text: 'Планы питания тренеров ждут проверки',
+			count: data.waiting.nutrition,
+			to: '/plans/nutrition?filter=WAITING',
+			section: 'programs' as const
+		},
+		{
 			text: 'Жалобы ждут решения',
 			count: data.waiting.complaints,
 			to: '/complaints',

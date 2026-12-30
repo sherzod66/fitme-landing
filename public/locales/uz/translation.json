@@ -110,6 +110,22 @@
 		"wrongTitle": "Taklif topilmadi",
 		"wrongText": "Havolani tekshiring yoki do'stingizdan uni qayta yuborishni so'rang. Ilovani taklifsiz ham o'rnatish mumkin."
 	},
+	"plan": {
+		"pageTitle": "FIT.ME'da murabbiy dasturi",
+		"titleNoName": "Murabbiydan dastur",
+		"workout": "{{trainer}} FIT.ME'da sizga mashg'ulotlar dasturini ochmoqda. U katalogda yo'q: faqat shu havola orqali ochiladi.",
+		"nutrition": "{{trainer}} FIT.ME'da sizga ovqatlanish rejasini ochmoqda. U katalogda yo'q: faqat shu havola orqali ochiladi.",
+		"workoutNoName": "Murabbiy FIT.ME'da sizga mashg'ulotlar dasturini ochmoqda. U katalogda yo'q: faqat shu havola orqali ochiladi.",
+		"nutritionNoName": "Murabbiy FIT.ME'da sizga ovqatlanish rejasini ochmoqda. U katalogda yo'q: faqat shu havola orqali ochiladi.",
+		"code": "Dastur kodi",
+		"step": {
+			"install": "Ilovani telefoningizga o'rnating va hisobingizga kiring.",
+			"open": "«Mashg'ulotlar» bo'limida «Mening dasturlarim»ni oching.",
+			"code": "«Murabbiy kodi bilan ochish» tugmasini bosing va kodni kiriting."
+		},
+		"wrongTitle": "Havola ishlamayapti",
+		"wrongText": "Ehtimol, murabbiy dasturni yopgan yoki havolani yangilagan. Undan yangisini so'rang."
+	},
 	"download": {
 		"headline": "Hozir boshla",
 		"statement": "FIT.ME — natijang uchun hammasi.",

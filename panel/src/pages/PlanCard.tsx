@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { get, post, put } from '../api'
+import { get, mediaUrl, post, put } from '../api'
 import { Missing, PhotoField, TextField, fullText, isNamed } from '../forms'
 import { useAction } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
@@ -21,7 +21,7 @@ import {
 	Skeleton
 } from '../ui'
 
-import { PlanAccess, PlanState } from './Plans'
+import { PlanAccess, PlanState, Waiting } from './Plans'
 
 export const PlanCard = () => {
 	const params = useParams()
@@ -122,16 +122,198 @@ export const PlanCard = () => {
 							</p>
 						</Card>
 					))}
+					{kind === 'nutrition' && <Days plan={plan} />}
+					{kind === 'workout' && <OwnExercises plan={plan} />}
 					{kind === 'workout' && <Workouts plan={plan} />}
 				</div>
-				<Actions
-					plan={plan}
-					kind={kind}
-				/>
+				<div className='grid gap-4'>
+					{!plan.isFitMe && plan.moderation !== 'NONE' && (
+						<Decision
+							plan={plan}
+							kind={kind}
+						/>
+					)}
+					<Actions
+						plan={plan}
+						kind={kind}
+					/>
+				</div>
 			</div>
 		</>
 	)
 }
+
+const CHECKS: Record<TPlanCard['checks'][number]['key'], string> = {
+	WEEKS: 'Заполненные недели',
+	DAYS: 'Заполненные дни',
+	VIDEOS: 'Упражнения с видео и описанием',
+	ABOUT: 'Описание и обложка'
+}
+
+/** Проверка программы тренера: одобрить или объяснить, что исправить */
+const Decision = ({ plan, kind }: { plan: TPlanCard; kind: TPlanKind }) => {
+	const canEdit = useCanEdit('programs')
+	const [isRejecting, setIsRejecting] = useState(false)
+	const decide = useAction(
+		(body: { isApproved: boolean; reason?: string }) =>
+			put(`/plans/${kind}/${plan.id}/decision`, body),
+		'Решение отправлено тренеру',
+		() => setIsRejecting(false)
+	)
+	const isWaiting = plan.moderation === 'WAITING'
+	return (
+		<Card title='Проверка'>
+			<div className='grid gap-3'>
+				<Facts
+					items={[
+						['Состояние', <PlanState plan={plan} />],
+						...(isWaiting
+							? ([['Отправлена', <Waiting since={plan.moderationAt} />]] as [string, JSX.Element][])
+							: []),
+						...plan.checks.map(
+							({ key, done, total }) =>
+								[
+									CHECKS[key],
+									<Badge tone={done < total ? 'yellow' : 'green'}>
+										{done} из {total}
+									</Badge>
+								] as [string, JSX.Element]
+						)
+					]}
+				/>
+				{plan.moderationReason && (
+					<p>
+						<span className='text-sm text-ink-soft'>Причина отказа: </span>
+						{plan.moderationReason}
+					</p>
+				)}
+				{isWaiting && (
+					<p className='text-sm text-ink-soft'>
+						{plan.isPublic
+							? 'Тренер изменил программу после проверки. Пока вы не решили, она остаётся в каталоге, а после отказа пропадёт из него.'
+							: 'Проверьте описание, обложку и видео. Методику тренера мы не оцениваем.'}
+					</p>
+				)}
+				{isWaiting && canEdit && (
+					<>
+						<Button
+							look='main'
+							isBusy={decide.isPending && !isRejecting}
+							onClick={() => decide.mutate({ isApproved: true })}
+						>
+							Одобрить
+						</Button>
+						<Button onClick={() => setIsRejecting(true)}>Отклонить</Button>
+					</>
+				)}
+			</div>
+			{isRejecting && (
+				<ReasonDialog
+					title='Отклонить программу?'
+					text='Причину увидит тренер. Напишите, что именно исправить, например: «У трёх упражнений нет видео».'
+					button='Отклонить'
+					isDanger
+					isBusy={decide.isPending}
+					onSubmit={reason => decide.mutate({ isApproved: false, reason })}
+					onClose={() => setIsRejecting(false)}
+				/>
+			)}
+		</Card>
+	)
+}
+
+/** Упражнения, которые добавил сам тренер: базу FIT.ME проверять не нужно */
+const OwnExercises = ({ plan: { workouts } }: { plan: TPlanCard }) => {
+	const own = new Map(
+		workouts.flatMap(({ exercises }) =>
+			exercises.flatMap(({ name, own }) =>
+				own ? [[`${nameOf(name)}${own.video}`, { name, ...own }] as const] : []
+			)
+		)
+	)
+	if (!own.size) return null
+	return (
+		<Card title='Упражнения тренера'>
+			<ul className='grid gap-4 sm:grid-cols-2'>
+				{[...own].map(([key, { name, video, description }]) => (
+					<li
+						key={key}
+						className='grid content-start gap-2 rounded-xl border border-line p-3'
+					>
+						{video.startsWith('/media/') ? (
+							<video
+								src={mediaUrl(video)}
+								controls
+								playsInline
+								preload='metadata'
+								className='aspect-video w-full rounded-lg bg-ink'
+							/>
+						) : video ? (
+							<a
+								href={video}
+								target='_blank'
+								rel='noreferrer'
+								className='underline decoration-line underline-offset-4'
+							>
+								Открыть видео на другом сайте
+							</a>
+						) : (
+							<Badge tone='yellow'>нет видео</Badge>
+						)}
+						<b className='break-words'>{nameOf(name)}</b>
+						<p className='whitespace-pre-line break-words text-sm text-ink-soft'>
+							{Object.values(description).some(text => text?.trim())
+								? nameOf(description)
+								: 'Описания нет.'}
+						</p>
+					</li>
+				))}
+			</ul>
+		</Card>
+	)
+}
+
+const Days = ({ plan: { days } }: { plan: TPlanCard }) => (
+	<Card title='Рацион'>
+		{days.length ? (
+			<div className='grid gap-2'>
+				{days.map(({ id, meals }, index) => (
+					<details
+						key={id}
+						className='rounded-xl border border-line px-4'
+					>
+						<summary className='cursor-pointer py-3 font-semibold'>
+							День {index + 1}
+							<span className='ml-2 font-normal text-ink-soft'>
+								{meals.length} {plural(meals.length, 'приём', 'приёма', 'приёмов')} пищи
+							</span>
+						</summary>
+						{meals.map(({ id, recommendation, products }) => (
+							<div
+								key={id}
+								className='border-t border-line py-2'
+							>
+								{Object.values(recommendation).some(text => text?.trim()) && (
+									<p className='whitespace-pre-line break-words'>{nameOf(recommendation)}</p>
+								)}
+								<p className='text-sm text-ink-soft'>
+									{products
+										.map(
+											({ name, amount, isCount }) =>
+												`${nameOf(name)}, ${number(amount)} ${isCount ? 'шт.' : 'г'}`
+										)
+										.join(' · ') || 'Продуктов нет.'}
+								</p>
+							</div>
+						))}
+					</details>
+				))}
+			</div>
+		) : (
+			<p className='text-ink-soft'>Дней пока нет.</p>
+		)}
+	</Card>
+)
 
 const Workouts = ({ plan: { workouts } }: { plan: TPlanCard }) => (
 	<Card title='Тренировки'>

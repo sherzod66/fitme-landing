@@ -110,6 +110,22 @@
 		"wrongTitle": "Invitation not found",
 		"wrongText": "Check the link or ask your friend to send it again. You can also install the app without an invitation."
 	},
+	"plan": {
+		"pageTitle": "A trainer’s program in FIT.ME",
+		"titleNoName": "A program from your trainer",
+		"workout": "{{trainer}} is sharing a workout program with you in FIT.ME. It isn’t in the catalog: you can only open it with this link.",
+		"nutrition": "{{trainer}} is sharing a meal plan with you in FIT.ME. It isn’t in the catalog: you can only open it with this link.",
+		"workoutNoName": "A trainer is sharing a workout program with you in FIT.ME. It isn’t in the catalog: you can only open it with this link.",
+		"nutritionNoName": "A trainer is sharing a meal plan with you in FIT.ME. It isn’t in the catalog: you can only open it with this link.",
+		"code": "Program code",
+		"step": {
+			"install": "Install the app on your phone and sign in.",
+			"open": "Open “Workouts”, then “My programs”.",
+			"code": "Tap “Open with a trainer’s code” and enter the code."
+		},
+		"wrongTitle": "This link doesn’t work",
+		"wrongText": "The trainer may have closed the program or changed the link. Ask them to send a new one."
+	},
 	"download": {
 		"headline": "Start now",
 		"statement": "FIT.ME — everything for your progress.",

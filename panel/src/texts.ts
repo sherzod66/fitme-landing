@@ -247,6 +247,8 @@ const ACTIONS: Record<string, string> = {
 	'plan.free': 'Открыта без подписки',
 	'plan.premium': 'Доступ только с Premium',
 	'plan.publish': 'Публикация в каталоге',
+	'plan.approve': 'Программа тренера одобрена',
+	'plan.reject': 'Программа тренера отклонена',
 	'plan.draft': 'Возврат в черновики',
 	'plan.hide': 'Скрытие из каталога',
 	'plan.show': 'Возврат в каталог',
