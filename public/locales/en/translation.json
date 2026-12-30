@@ -89,6 +89,27 @@
 		"before": "Before",
 		"after": "After"
 	},
+	"invite": {
+		"pageTitle": "Invitation to FIT.ME",
+		"language": "Page language",
+		"title": "{{name}} invites you to FIT.ME",
+		"titleNoName": "You’re invited to FIT.ME",
+		"text": "Workouts, nutrition and progress in one app. Sign up with your friend’s code and get {{days}} of Premium as a gift.",
+		"textNoDays": "Workouts, nutrition and progress in one app. Sign up with your friend’s code and get free days of Premium as a gift.",
+		"days_one": "{{count}} day",
+		"days_other": "{{count}} days",
+		"code": "Friend’s code",
+		"copy": "Copy the code",
+		"copied": "Code copied",
+		"notCopied": "Couldn’t copy the code. Select it and copy it by hand.",
+		"step": {
+			"install": "Install the app on your phone.",
+			"code": "When you sign up, tap “I have a friend’s code” and enter the code.",
+			"gift": "Premium opens right after you sign up."
+		},
+		"wrongTitle": "Invitation not found",
+		"wrongText": "Check the link or ask your friend to send it again. You can also install the app without an invitation."
+	},
 	"download": {
 		"headline": "Start now",
 		"statement": "FIT.ME — everything for your progress.",

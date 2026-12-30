@@ -6,6 +6,7 @@ import FeedbackForm from '../screens/DeleteAccount'
 import PrivacyPolicy from '../screens/Policy'
 import SubscriptionTerms from '../screens/SubscriptionTerms'
 import Auth from '../screens/auth/Auth'
+import Invite from '../screens/invite/Invite'
 import Profile from '../screens/profile/Profile'
 import PaymentMethods from '../screens/profile/payment-methods/PaymentMethods'
 import Payments from '../screens/profile/payments/Payments'
@@ -32,6 +33,10 @@ export const router = createBrowserRouter([
 	{
 		path: '/delete-account',
 		element: <FeedbackForm />
+	},
+	{
+		path: '/i/:code',
+		element: <Invite />
 	},
 	{
 		path: '/stats',

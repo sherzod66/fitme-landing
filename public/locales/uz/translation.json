@@ -89,6 +89,27 @@
 		"before": "Oldin",
 		"after": "Keyin"
 	},
+	"invite": {
+		"pageTitle": "FIT.ME'ga taklif",
+		"language": "Sahifa tili",
+		"title": "{{name}} sizni FIT.ME'ga taklif qilmoqda",
+		"titleNoName": "Sizni FIT.ME'ga taklif qilishmoqda",
+		"text": "Mashg'ulotlar, ovqatlanish va natijalar bitta ilovada. Do'stingizning kodi bilan ro'yxatdan o'ting va sovg'aga {{days}}lik Premium oling.",
+		"textNoDays": "Mashg'ulotlar, ovqatlanish va natijalar bitta ilovada. Do'stingizning kodi bilan ro'yxatdan o'ting va sovg'aga Premium kunlarini oling.",
+		"days_one": "{{count}} kun",
+		"days_other": "{{count}} kun",
+		"code": "Do'stingizning kodi",
+		"copy": "Koddan nusxa olish",
+		"copied": "Koddan nusxa olindi",
+		"notCopied": "Nusxa olinmadi. Kodni belgilab, qo'lda nusxa oling.",
+		"step": {
+			"install": "Ilovani telefoningizga o'rnating.",
+			"code": "Ro'yxatdan o'tishda «Menda do'stimning kodi bor» tugmasini bosing va kodni kiriting.",
+			"gift": "Premium ro'yxatdan o'tgan zahoti ochiladi."
+		},
+		"wrongTitle": "Taklif topilmadi",
+		"wrongText": "Havolani tekshiring yoki do'stingizdan uni qayta yuborishni so'rang. Ilovani taklifsiz ham o'rnatish mumkin."
+	},
 	"download": {
 		"headline": "Hozir boshla",
 		"statement": "FIT.ME — natijang uchun hammasi.",
