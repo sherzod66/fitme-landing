@@ -47,8 +47,7 @@ export const Payouts = () => {
 				<p className='mb-4'>
 					<span className='block text-2xl font-extrabold tabular-nums'>{money(data.total)}</span>
 					<span className='text-ink-soft'>
-						нужно выплатить тренерам {data.payoutDay}-го числа. Комиссия FIT.ME {data.commission}%
-						уже вычтена.
+						нужно выплатить тренерам {data.payoutDay}-го числа. Комиссия FIT.ME уже вычтена.
 					</span>
 				</p>
 			)}

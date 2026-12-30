@@ -13,13 +13,6 @@ type TField = { key: TKey; label: string; hint: string; min: number; max: number
 
 const TRAINERS: TField[] = [
 	{
-		key: 'commission',
-		label: 'Комиссия FIT.ME, %',
-		hint: 'Какую часть продажи тренера оставляет себе FIT.ME. Для прошлых продаж не изменится.',
-		min: 0,
-		max: 90
-	},
-	{
 		key: 'appleFee',
 		label: 'Доля Apple, %',
 		hint: 'Apple забирает её с каждой покупки на iPhone. Остаток делится между тренером и FIT.ME.',
@@ -143,11 +136,11 @@ const Form = ({ rules }: { rules: TPayRules }) => {
 				{!canEdit && <Notice>Правила меняет только супер-админ.</Notice>}
 				<Card title='Продажи тренеров'>{fields(TRAINERS)}</Card>
 				<Card title='Приглашения друзей'>{fields(FRIENDS)}</Card>
-				<Card title='Цены программ на iPhone'>
+				<Card title='Цены на iPhone'>
 					<p className='mb-3 max-w-2xl text-ink-soft'>
-						На iPhone программы и планы питания продаёт Apple. Для каждой цены нужна своя покупка в
-						App Store Connect: укажите здесь цену и номер этой покупки. Если цены программы в списке
-						нет, купить её на iPhone нельзя.
+						На iPhone программы, планы питания и тарифы тренеров продаёт Apple. Для каждой цены
+						нужна своя покупка в App Store Connect: укажите здесь цену и номер этой покупки. Если
+						цены в списке нет, купить по ней на iPhone нельзя.
 					</p>
 					{prices.length > 0 && (
 						<ul className='mb-3 grid gap-3'>

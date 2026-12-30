@@ -334,11 +334,13 @@ export type TDashboard = {
 	}
 }
 
-type TMoneyKind = 'premium' | 'fitme' | 'trainers'
+type TMoneyKind = 'premium' | 'fitme' | 'trainers' | 'tariffs'
 export type TMonth = {
 	premium: number
 	programs: number
 	trainers: number
+	/** Тренеры оплатили свои тарифы */
+	tariffs: number
 	currencies: { kind: TMoneyKind; currency: string; amount: number; count: number }[]
 	payments: number
 	refunded: number
@@ -643,7 +645,8 @@ export type TMailing = {
 }
 
 export type TPaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELED' | 'REFUNDED'
-export type TProductKind = 'SUBSCRIPTION' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN' | 'COACHING'
+export type TProductKind =
+	'SUBSCRIPTION' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN' | 'COACHING' | 'TRAINER_TARIFF'
 export type TSmallPerson = { id: string; name: string; avatar: string | null }
 export type TPaymentRow = {
 	id: string
@@ -691,7 +694,6 @@ export type TBalances = {
 	count: number
 	total: number
 	payoutDay: number
-	commission: number
 }
 export type TTrainerMoney = {
 	trainer: TSmallPerson
@@ -731,6 +733,40 @@ export type TPayoutDetails = {
 	updatedAt: string
 }
 export type TTariff = { id: string; name: TText; durationMonths: number }
+/** Условия тарифа тренеров. Пустой лимит: без ограничений */
+export type TTrainerTariff = {
+	id: string
+	name: TText
+	price: number
+	studentsLimit: number | null
+	plansLimit: number | null
+	commission: number
+	marathons: 'NONE' | 'PRO' | 'MASS'
+	hasAssistant: boolean
+	trainers: number
+}
+/** Какой тариф сейчас у тренера */
+export type TTrainerPlan = {
+	id: string
+	name: TText
+	studentsLimit: number | null
+	plansLimit: number | null
+	commission: number
+	endsAt: string | null
+	isUnpaid: boolean
+	renewal: { isOn: boolean; tries: number } | null
+	periods: {
+		id: string
+		startsAt: string
+		endsAt: string
+		canceledAt: string | null
+		tariff: { name: TText }
+		staff: TColleague | null
+		payment: { id: string; number: number; amount: string } | null
+	}[]
+	students: number
+	plans: number
+}
 export type TPromoCode = {
 	id: string
 	createdAt: string
@@ -761,7 +797,6 @@ export type TInvite = {
 	invitee: TSmallPerson
 }
 export type TPayRules = {
-	commission: number
 	appleFee: number
 	payoutDay: number
 	friendDays: number

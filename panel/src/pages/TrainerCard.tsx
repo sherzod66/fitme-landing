@@ -26,6 +26,7 @@ import {
 } from '../ui'
 
 import { AccountActions } from './AccountActions'
+import { TrainerTariff } from './TrainerTariff'
 import { CheckBadge } from './Trainers'
 
 const TABS = {
@@ -87,6 +88,7 @@ export const TrainerCard = () => {
 					<Profile trainer={trainer} />
 					<div className='grid gap-4'>
 						<Check trainer={trainer} />
+						<TrainerTariff trainerId={trainer.id} />
 						<div className='grid min-w-0 gap-4'>
 							<Contacts user={trainer} />
 							<AccountActions {...trainer} />

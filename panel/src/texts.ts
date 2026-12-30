@@ -194,7 +194,8 @@ export const PRODUCTS: Record<TProductKind, string> = {
 	SUBSCRIPTION: 'Premium',
 	WORKOUT_PLAN: 'Программа тренировок',
 	NUTRITION_PLAN: 'План питания',
-	COACHING: 'Услуга тренера'
+	COACHING: 'Услуга тренера',
+	TRAINER_TARIFF: 'Тариф тренера'
 }
 export const FORM_PARTS: Record<TFormPart, string> = {
 	MAIN: 'Основные данные',
@@ -244,6 +245,8 @@ const ACTIONS: Record<string, string> = {
 	'trainer.uncheck': 'Снята отметка «Проверен»',
 	'trainer.hide': 'Тренер убран из каталога',
 	'trainer.show': 'Тренер возвращён в каталог',
+	'trainer.tariff': 'Сменён тариф тренера',
+	'tariff.update': 'Изменены условия тарифа',
 	'plan.free': 'Открыта без подписки',
 	'plan.premium': 'Доступ только с Premium',
 	'plan.publish': 'Публикация в каталоге',
@@ -301,7 +304,8 @@ const TARGETS: Record<string, string> = {
 	RULE: 'правило',
 	MAILING: 'рассылка',
 	READY_TEXT: 'готовый текст',
-	PROMO_CODE: 'промокод'
+	PROMO_CODE: 'промокод',
+	TRAINER_TARIFF: 'тариф'
 }
 
 export const actionText = ({ action }: TJournalRow) => ACTIONS[action] ?? action
@@ -320,6 +324,10 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 export const detailsText = ({ action, details }: TJournalRow) => {
 	if (!details) return null
 	if (action === 'premium.grant') return days(Number(details.days))
+	if (action === 'trainer.tariff')
+		return [`${details.from} → ${details.to}`, details.months && `на ${details.months} мес.`]
+			.filter(Boolean)
+			.join(' ')
 	if (action === 'payout.create') return money(Number(details.amount))
 	if (action === 'payment.refund')
 		return [

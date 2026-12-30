@@ -9,19 +9,26 @@ import { PayRules } from './PayRules'
 import { Payments } from './Payments'
 import { Payouts } from './Payouts'
 import { Promo } from './Promo'
+import { Tariffs } from './Tariffs'
 
 const TABS = {
 	payments: {
 		text: 'Платежи',
-		hint: 'Все оплаты Premium, программ и планов питания. Отсюда же возвращают деньги.',
+		hint: 'Все оплаты Premium, программ, планов питания, услуг и тарифов тренеров. Отсюда же возвращают деньги.',
 		section: 'payments',
 		Page: Payments
 	},
 	payouts: {
 		text: 'Выплаты тренерам',
-		hint: 'Сколько тренеры заработали на программах и планах питания и сколько им ещё не перевели.',
+		hint: 'Сколько тренеры заработали на программах, планах питания и услугах и сколько им ещё не перевели.',
 		section: 'payments',
 		Page: Payouts
+	},
+	tariffs: {
+		text: 'Тарифы тренеров',
+		hint: 'Цена, лимиты и комиссия каждого тарифа. Меняются сразу, без выпуска новой версии приложения.',
+		section: 'trainers',
+		Page: Tariffs
 	},
 	promo: {
 		text: 'Промокоды',
@@ -37,7 +44,7 @@ const TABS = {
 	},
 	rules: {
 		text: 'Правила',
-		hint: 'Комиссия, выплаты, награды за друзей и цены на iPhone.',
+		hint: 'Выплаты, цены программ, награды за друзей и цены на iPhone.',
 		section: 'payments',
 		Page: PayRules
 	}

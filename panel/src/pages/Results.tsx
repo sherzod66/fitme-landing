@@ -15,7 +15,7 @@ import { Button, Card, Facts, Notice, Skeleton, Table } from '../ui'
 const of = (part: number, whole: number, base = 100) =>
 	whole ? Math.round((part / whole) * base) : null
 const amountOf = (value: number | null) => (value === null ? 'нет данных' : number(value))
-const revenue = ({ premium, programs }: TMonth) => premium + programs
+const revenue = ({ premium, programs, tariffs }: TMonth) => premium + programs + tariffs
 
 /** «186,4 млн сум»: точная сумма есть ниже и в отчёте */
 const short = (value: number) =>
@@ -85,6 +85,7 @@ const download = ({ month, now, before, trainers }: TResults) => {
 			[
 				['Оплаты Premium, сум', 'premium'],
 				['Продажи программ FIT.ME, сум', 'programs'],
+				['Тарифы тренеров, сум', 'tariffs'],
 				['Ученики заплатили тренерам, сум', 'trainers'],
 				['Всего оплат', 'payments'],
 				['Возвратов', 'refunded'],
@@ -147,7 +148,8 @@ export const Results = () => {
 	]
 	const sources = [
 		{ name: 'Пользователи оплатили Premium', value: now.premium },
-		{ name: 'Продажи программ FIT.ME', value: now.programs }
+		{ name: 'Продажи программ FIT.ME', value: now.programs },
+		{ name: 'Тренеры оплатили тарифы', value: now.tariffs }
 	]
 	const { good, check } = notesOf(now, before, where)
 

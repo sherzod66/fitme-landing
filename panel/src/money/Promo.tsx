@@ -16,12 +16,17 @@ const GOODS: Record<TProductKind, string> = {
 	SUBSCRIPTION: 'Premium',
 	WORKOUT_PLAN: 'Программы тренировок',
 	NUTRITION_PLAN: 'Планы питания',
-	COACHING: 'Услуги тренеров'
+	COACHING: 'Услуги тренеров',
+	TRAINER_TARIFF: 'Тарифы тренеров'
 }
 
 const targetOf = ({ product, plan, trainer }: TPromoCode) => {
 	if (plan) return `Premium: ${nameOf(plan.name)}`
-	const goods = product ? GOODS[product] : trainer ? 'Программы и планы' : 'На всё'
+	const goods = product
+		? GOODS[product]
+		: trainer
+			? 'Программы и планы'
+			: 'Premium, программы и планы'
 	return trainer ? `${goods}, тренер ${trainer.name}` : goods
 }
 
@@ -215,7 +220,7 @@ const PromoDialog = ({ onClose }: { onClose: () => void }) => {
 							onChange={({ target }) => setGoods(target.value as TGoods)}
 							className='input'
 						>
-							<option value='ALL'>На всё</option>
+							<option value='ALL'>Premium, программы и планы</option>
 							<option value='SUBSCRIPTION'>Premium, любой тариф</option>
 							{tariffs.map(({ id: planId, name }) => (
 								<option
@@ -227,6 +232,7 @@ const PromoDialog = ({ onClose }: { onClose: () => void }) => {
 							))}
 							<option value='WORKOUT_PLAN'>{GOODS.WORKOUT_PLAN}</option>
 							<option value='NUTRITION_PLAN'>{GOODS.NUTRITION_PLAN}</option>
+							<option value='TRAINER_TARIFF'>{GOODS.TRAINER_TARIFF}</option>
 							<option value='TRAINER'>Программы и планы одного тренера</option>
 						</select>
 					)}
