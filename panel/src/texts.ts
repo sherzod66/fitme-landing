@@ -170,7 +170,9 @@ export const SCREENS: Record<string, string> = {
 	NUTRITION_LAYOUT: 'Питание',
 	BILLING: 'Подписка и платежи',
 	ONBOARDING: 'Знакомство с FIT.ME',
-	MY_TRAINER: 'Мой тренер'
+	MY_TRAINER: 'Мой тренер',
+	WEEKS: 'Анализ по неделям',
+	ACHIEVEMENTS: 'Достижения'
 }
 /** Когда срабатывает правило. {n} — число дней */
 export const TRIGGERS: Record<string, { name: string; when: (days: number) => string }> = {
@@ -189,6 +191,17 @@ export const TRIGGERS: Record<string, { name: string; when: (days: number) => st
 	WORKOUT_STOPPED: {
 		name: 'Перестал тренироваться',
 		when: n => `Прошло ${days(n)} после последней тренировки`
+	},
+	WEEK_SUMMARY: {
+		name: 'Итоги недели',
+		when: n =>
+			n
+				? `Прошло ${days(n)} после начала новой недели, а на прошлой были тренировки или записи о еде`
+				: 'Началась новая неделя, а на прошлой были тренировки или записи о еде'
+	},
+	WEEK_GOAL_LEFT: {
+		name: 'Недельная цель ещё не выполнена',
+		when: n => `До конца недели ${days(n)}, цель по тренировкам не выполнена, но успеть ещё можно`
 	},
 	ONBOARDING_STUCK: {
 		name: 'Остановился на чек-листе',
