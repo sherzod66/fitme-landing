@@ -43,6 +43,8 @@ const firstState = (item: TItem | null, parentId?: string) => ({
 	videos: fullText(typeof item?.video === 'object' ? item.video : null),
 	video: typeof item?.video === 'string' ? item.video : '',
 	image: item?.image ?? '',
+	startImage: item?.startImage ?? '',
+	endImage: item?.endImage ?? '',
 	categoryId: item?.categoryId ?? '',
 	isPremium: item?.isPremium ?? false,
 	order: String(item?.order ?? 0),
@@ -68,6 +70,8 @@ const bodyOf = (kind: TKind, form: TForm, type: TCategoryType) => {
 				name,
 				description,
 				image,
+				startImage: form.startImage,
+				endImage: form.endImage,
 				categoryId,
 				video: video.trim(),
 				muscles,
@@ -326,6 +330,24 @@ export const MaterialForm = ({
 						value={form.image}
 						onChange={image => set({ image })}
 					/>
+				)}
+				{kind === 'exercises' && (
+					<div className='grid gap-4 sm:grid-cols-2'>
+						<PhotoField
+							label='Фото: начало движения'
+							value={form.startImage}
+							onChange={startImage => set({ startImage })}
+						/>
+						<PhotoField
+							label='Фото: конец движения'
+							value={form.endImage}
+							onChange={endImage => set({ endImage })}
+						/>
+						<p className='text-sm text-ink-soft sm:col-span-2'>
+							Можно не загружать. Когда есть оба фото, карточка упражнения в приложении показывает
+							их рядом. Видео техники задаётся ссылкой выше.
+						</p>
+					</div>
 				)}
 				<div className='flex justify-end'>
 					<Button

@@ -283,6 +283,8 @@ type TMaterial = {
 export type TExercise = TMaterial & {
 	description: TText
 	video: string
+	startImage?: string | null
+	endImage?: string | null
 	muscles: TText | null
 	extraMuscles: TText | null
 	equipment: TText | null
