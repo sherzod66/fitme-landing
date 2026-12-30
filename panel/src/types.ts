@@ -303,3 +303,68 @@ export type TFunnel = {
 	windows: { source: string; opened: number; continued: number; paid: number; amount: number }[]
 	notPaid: { window: number; payment: number; card: number }
 }
+
+/** Содержание программы для конструктора */
+export type TProgramContent = {
+	id: string
+	title: TText
+	description: TText
+	details: TText | null
+	rules: TText | null
+	video: TText | null
+	banner: string | null
+	gender: 'MALE' | 'FEMALE'
+	level: 'NEWBIE' | 'EXPERIENCED' | 'ADVANCED'
+	weeks: number
+	price: number
+	isFree: boolean
+	workouts: {
+		id: string
+		title: TText
+		weekIndex: number
+		notes: string | null
+		exercises: {
+			id: string
+			approach: number
+			repetitions: string
+			notes: string | null
+			alternatives: { alternativeId: string; isDefault: boolean; alternative: { name: TText } }[]
+		}[]
+	}[]
+}
+export type TNutritionContent = {
+	id: string
+	name: TText
+	description: TText
+	banner: string | null
+	type: 'FAT' | 'THIN'
+	price: number
+	calories: number
+	proteinPercent: number
+	oilPercent: number
+	nutrition: {
+		id: string
+		nutritionReceptions: {
+			id: string
+			recommendation: TText
+			recipe: TText | null
+			photo: string | null
+			products: { amount: number; product: Omit<TProduct, 'missing' | 'category'> }[]
+		}[]
+	}[]
+}
+
+export type TAppText = {
+	id: string
+	place: string
+	source: Partial<Record<TLanguage, string>>
+	changed: Partial<Record<TLanguage, string>>
+}
+export type TAd = {
+	id: string
+	createdAt: string
+	image: TText | null
+	video: string | null
+	link: string
+	isActive: boolean
+}

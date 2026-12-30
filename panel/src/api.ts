@@ -19,8 +19,18 @@ const MESSAGES: Record<string, string> = {
 	'Subscription not found':
 		'Подписка не найдена. Подписку, купленную через Apple, отменяет только сам человек.',
 	'Only FIT.ME programs can be free': 'Бесплатными бывают только программы FIT.ME.',
-	'Only FIT.ME programs can be edited': 'Тексты программ тренеров меняет сам тренер.',
+	'Only FIT.ME programs can be edited': 'Программу тренера меняет сам тренер.',
 	'Only FIT.ME programs can be published': 'Программы тренеров публикует сам тренер.',
+	'Exercise not found': 'Одного из упражнений уже нет в базе. Уберите его и выберите другое.',
+	'Product not found': 'Одного из продуктов уже нет в базе. Уберите его и выберите другой.',
+	'Protein and fat take all the calories':
+		'Белки и жиры вместе должны быть меньше 100%: остальное приходится на углеводы.',
+	'FIT.ME account not found':
+		'В приложении нет ни одного администратора, от чьего имени создать программу.',
+	'Slots of the text are changed':
+		'Вставки в двойных скобках нужно оставить такими же, как в исходном тексте.',
+	'Image or video is required': 'Добавьте картинку на русском или видео.',
+	'Only images and videos are allowed': 'Подходят картинки JPG, PNG, WebP и видео MP4.',
 	'Uzbek title is required': 'Сначала заполните название на узбекском.',
 	'Name is required': 'Заполните название на русском и узбекском.',
 	'Nutrients exceed 100 g': 'Белков, жиров и углеводов вместе больше 100 г. Проверьте числа.',
@@ -29,7 +39,7 @@ const MESSAGES: Record<string, string> = {
 	'Category not found': 'Выберите категорию.',
 	'Phone number is not valid': 'Введите номер полностью, например +998 90 123 45 67.',
 	'Only images are allowed': 'Подходят только картинки: JPG, PNG или WebP.',
-	'File too large': 'Файл больше 10 МБ. Выберите картинку поменьше.'
+	'File too large': 'Файл слишком большой: картинка до 10 МБ, видео до 50 МБ.'
 }
 
 export class ApiError extends Error {
@@ -96,10 +106,10 @@ export const put = <T>(path: string, body?: unknown) => request<T>('PUT', path, 
 export const patch = <T>(path: string, body?: unknown) => request<T>('PATCH', path, { body })
 export const remove = <T>(path: string) => request<T>('DELETE', path)
 
-export const uploadPhoto = async (file: File) => {
+export const uploadFile = async (file: File, path = '/photo') => {
 	const body = new FormData()
 	body.append('file', file)
-	return (await post<{ url: string }>('/photo', body)).url
+	return (await post<{ url: string }>(path, body)).url
 }
 
 export const getMe = () => get<TStaff>('/auth/me')

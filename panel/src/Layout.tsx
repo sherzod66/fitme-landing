@@ -6,8 +6,10 @@ import {
 	FileText,
 	Flag,
 	KeyRound,
+	Languages,
 	LogOut,
 	type LucideIcon,
+	Megaphone,
 	Menu,
 	ShieldCheck,
 	TrendingUp,
@@ -43,6 +45,14 @@ const ITEMS: TItem[] = [
 		text: 'Показатели',
 		icon: TrendingUp,
 		section: 'payments'
+	},
+	{ to: '/ads', base: '/ads', text: 'Реклама', icon: Megaphone, section: 'ads' },
+	{
+		to: '/texts',
+		base: '/texts',
+		text: 'Тексты приложения',
+		icon: Languages,
+		section: 'settings'
 	},
 	{ to: '/staff', base: '/staff', text: 'Сотрудники и права', icon: KeyRound, section: 'staff' },
 	{ to: '/journal', base: '/journal', text: 'Журнал', icon: FileText, section: 'journal' }

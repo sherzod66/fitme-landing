@@ -1,14 +1,25 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { get, put } from '../api'
+import { get, post, put } from '../api'
 import { Missing, PhotoField, TextField, fullText, isNamed } from '../forms'
 import { useAction } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
 import { LEVEL_NAMES, nameOf, number, plural } from '../texts'
 import type { TPlanCard, TPlanKind } from '../types'
-import { Badge, Button, Card, Dialog, Facts, Notice, PageHead, ReasonDialog, Skeleton } from '../ui'
+import {
+	Badge,
+	Button,
+	ButtonLink,
+	Card,
+	Dialog,
+	Facts,
+	Notice,
+	PageHead,
+	ReasonDialog,
+	Skeleton
+} from '../ui'
 
 import { PlanAccess, PlanState } from './Plans'
 
@@ -165,12 +176,18 @@ const Workouts = ({ plan: { workouts } }: { plan: TPlanCard }) => (
 
 const Actions = ({ plan, kind }: { plan: TPlanCard; kind: TPlanKind }) => {
 	const canEdit = useCanEdit('programs')
+	const navigate = useNavigate()
 	const [open, setOpen] = useState<'hide' | 'texts' | null>(null)
 	const close = () => setOpen(null)
 	const path = `/plans/${kind}/${plan.id}`
 	const free = useAction(
 		(isFree: boolean) => put('/plans/workout/free', { ids: [plan.id], isFree }),
 		'Доступ изменён'
+	)
+	const copy = useAction(
+		() => post<{ id: string }>(`${path}/copy`),
+		'Копия сохранена в черновиках',
+		({ id }) => navigate(`/plans/${kind}/${id}/edit`)
 	)
 	const publish = useAction(
 		(isPublic: boolean) => put(`${path}/public`, { isPublic }),
@@ -187,11 +204,18 @@ const Actions = ({ plan, kind }: { plan: TPlanCard; kind: TPlanKind }) => {
 				<div className='grid gap-2'>
 					{plan.isFitMe && (
 						<>
-							<Button
+							<ButtonLink
 								look='main'
-								onClick={() => setOpen('texts')}
+								to={`${path}/edit`}
 							>
-								Изменить тексты и обложку
+								{kind === 'workout' ? 'Изменить программу' : 'Изменить план'}
+							</ButtonLink>
+							<Button onClick={() => setOpen('texts')}>Только тексты и обложка</Button>
+							<Button
+								isBusy={copy.isPending}
+								onClick={() => copy.mutate(undefined)}
+							>
+								Сделать копию
 							</Button>
 							{kind === 'workout' && (
 								<Button
@@ -217,7 +241,7 @@ const Actions = ({ plan, kind }: { plan: TPlanCard; kind: TPlanKind }) => {
 					</Button>
 					<p className='text-sm text-ink-soft'>
 						{plan.isFitMe
-							? 'Упражнения и дни программы меняются в приложении, в разделе «Управление».'
+							? 'На основе копии удобно составить похожую программу. Копия сначала попадает в черновики.'
 							: 'Тексты и цену программы меняет сам тренер.'}
 					</p>
 				</div>

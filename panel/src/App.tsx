@@ -22,6 +22,9 @@ const TrainerCard = page(() => import('./pages/TrainerCard'), 'TrainerCard')
 const Complaints = page(() => import('./pages/Complaints'), 'Complaints')
 const Plans = page(() => import('./pages/Plans'), 'Plans')
 const PlanCard = page(() => import('./pages/PlanCard'), 'PlanCard')
+const Builder = page(() => import('./pages/Builder'), 'Builder')
+const Texts = page(() => import('./pages/Texts'), 'Texts')
+const Ads = page(() => import('./pages/Ads'), 'Ads')
 const Bases = page(() => import('./pages/Bases'), 'Bases')
 const Staff = page(() => import('./pages/Staff'), 'Staff')
 const StaffCard = page(() => import('./pages/StaffCard'), 'StaffCard')
@@ -98,6 +101,22 @@ export const App = () => {
 						<Route
 							path='/plans/:kind'
 							element={open('programs', <Plans />)}
+						/>
+						<Route
+							path='/plans/:kind/new'
+							element={open('programs', <Builder />)}
+						/>
+						<Route
+							path='/plans/:kind/:id/edit'
+							element={open('programs', <Builder />)}
+						/>
+						<Route
+							path='/ads'
+							element={open('ads', <Ads />)}
+						/>
+						<Route
+							path='/texts'
+							element={open('settings', <Texts />)}
 						/>
 						<Route
 							path='/plans/:kind/:id'

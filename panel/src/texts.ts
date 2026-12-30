@@ -66,6 +66,19 @@ export const GOALS: Record<string, string> = {
 	MAINTAIN: 'Поддерживать форму',
 	STRENGTH: 'Стать сильнее и выносливее'
 }
+/** Где человек видит текст */
+export const PLACES = {
+	SIGN_IN: 'Вход и анкета',
+	HELP: 'Знакомство с FIT.ME',
+	HOME: 'Главный экран и каталоги',
+	WORKOUT: 'Тренировки',
+	NUTRITION: 'Питание',
+	PROFILE: 'Профиль',
+	STUDENTS: 'Тренер и ученики',
+	MANAGE: 'Управление',
+	PAYMENT: 'Оплата',
+	COMMON: 'Разные экраны'
+}
 export const LEVEL_NAMES: Record<string, string> = {
 	NEWBIE: 'Начинающий',
 	EXPERIENCED: 'Средний',
@@ -108,6 +121,13 @@ const ACTIONS: Record<string, string> = {
 	'plan.hide': 'Скрытие из каталога',
 	'plan.show': 'Возврат в каталог',
 	'plan.texts': 'Изменены тексты',
+	'plan.create': 'Составление',
+	'plan.update': 'Изменён состав',
+	'ad.create': 'Добавлена реклама',
+	'ad.update': 'Изменена реклама',
+	'ad.remove': 'Удалена реклама',
+	'text.update': 'Исправлен текст приложения',
+	'text.reset': 'Возвращён исходный текст',
 	'material.create': 'Добавление',
 	'material.update': 'Изменение',
 	'material.remove': 'Удаление',
@@ -120,7 +140,8 @@ const TARGETS: Record<string, string> = {
 	EXERCISE: 'упражнение',
 	PRODUCT: 'продукт',
 	CATEGORY: 'категория',
-	FITNESS_GUIDE: 'статья'
+	FITNESS_GUIDE: 'статья',
+	APP_TEXT: 'текст'
 }
 
 export const actionText = ({ action }: TJournalRow) => ACTIONS[action] ?? action
@@ -140,6 +161,13 @@ export const detailsText = ({ action, details }: TJournalRow) => {
 	if (action === 'staff.create') return POSITIONS[details.position as TPosition]
 	const role = details.role as { from: TRole; to: TRole } | undefined
 	if (role) return `${ROLES[role.from]} → ${ROLES[role.to]}`
+	if (action.startsWith('text.')) {
+		const { before, after } = details as Record<string, Partial<Record<TLanguage, string>>>
+		return (Object.keys(LANGUAGES) as TLanguage[])
+			.filter(code => before[code] !== after[code])
+			.map(code => `${LANGUAGES[code]}: ${after[code] ?? 'исходный'}`)
+			.join('\n')
+	}
 	if (action !== 'staff.update') return null
 	const names: Record<string, (value: unknown) => string> = {
 		name: value => `имя: ${value}`,

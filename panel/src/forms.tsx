@@ -3,7 +3,7 @@ import { ImagePlus } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import toast from 'react-hot-toast'
 
-import { fileUrl, uploadPhoto } from './api'
+import { fileUrl, uploadFile } from './api'
 import { LANGUAGES } from './texts'
 import type { TLanguage, TText } from './types'
 import { Badge, Button } from './ui'
@@ -75,10 +75,15 @@ export const TextField = ({
 )
 
 export const PhotoField = ({
+	label = 'Картинка',
 	value,
+	path,
 	onChange
 }: {
+	label?: string
 	value: string
+	/** Куда загружать, если не в общие картинки */
+	path?: string
 	onChange: (value: string) => void
 }) => {
 	const [isBusy, setIsBusy] = useState(false)
@@ -87,7 +92,7 @@ export const PhotoField = ({
 		if (!file) return
 		setIsBusy(true)
 		try {
-			onChange(await uploadPhoto(file))
+			onChange(await uploadFile(file, path))
 		} catch (error) {
 			toast.error((error as Error).message)
 		} finally {
@@ -96,7 +101,7 @@ export const PhotoField = ({
 	}
 	return (
 		<div>
-			<p className='mb-1.5 text-sm font-semibold'>Картинка</p>
+			<p className='mb-1.5 text-sm font-semibold'>{label}</p>
 			<div className='flex flex-wrap items-center gap-3'>
 				{src && (
 					<img

@@ -7,7 +7,7 @@ import { useAction, useList, usePage } from '../hooks'
 import { useCanEdit } from '../session'
 import { LEVEL_NAMES, money, nameOf, number, plural } from '../texts'
 import type { TPlanKind, TPlanRow } from '../types'
-import { Badge, Button, PageHead, Pager, Person, SearchBox, Table, Tabs } from '../ui'
+import { Badge, Button, ButtonLink, PageHead, Pager, Person, SearchBox, Table, Tabs } from '../ui'
 
 const FILTERS = {
 	ALL: 'В каталоге',
@@ -20,12 +20,13 @@ const FILTERS = {
 type TFilter = keyof typeof FILTERS
 
 export const PlanAccess = ({ plan, kind }: { plan: TPlanRow; kind: TPlanKind }) =>
-	plan.isFree ? (
+	// План питания без цены добавляют себе только с Premium
+	plan.isFree && kind === 'workout' ? (
 		<Badge tone='green'>Бесплатно</Badge>
 	) : plan.price ? (
 		<Badge tone='blue'>{money(plan.price)}</Badge>
 	) : (
-		<Badge tone='grey'>{kind === 'workout' && plan.isFitMe ? 'Premium' : 'Бесплатно'}</Badge>
+		<Badge tone='grey'>Premium</Badge>
 	)
 
 export const PlanState = ({ plan }: { plan: TPlanRow }) =>
@@ -41,11 +42,22 @@ export const Plans = () => {
 	const params = useParams()
 	const navigate = useNavigate()
 	const kind: TPlanKind = params.kind === 'nutrition' ? 'nutrition' : 'workout'
+	const canEdit = useCanEdit('programs')
 	return (
 		<>
 			<PageHead
 				title='Программы'
 				hint='Здесь то, что люди видят в каталоге. Личные программы людей сюда не попадают.'
+				action={
+					canEdit && (
+						<ButtonLink
+							look='main'
+							to={`/plans/${kind}/new`}
+						>
+							{kind === 'workout' ? 'Составить программу' : 'Составить план питания'}
+						</ButtonLink>
+					)
+				}
 			/>
 			<div className='mb-3'>
 				<Tabs
@@ -101,7 +113,7 @@ const List = ({ kind }: { kind: TPlanKind }) => {
 					onChange={value => go({ filter: value })}
 					items={Object.entries(FILTERS).map(([value, text]) => ({
 						value: value as TFilter,
-						text,
+						text: kind === 'nutrition' && value === 'FREE' ? 'Входят в Premium' : text,
 						count: data?.counts[value as TFilter]
 					}))}
 				/>
