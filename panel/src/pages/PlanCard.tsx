@@ -175,7 +175,9 @@ const Decision = ({ plan, kind }: { plan: TPlanCard; kind: TPlanKind }) => {
 								[
 									CHECKS[key],
 									<Badge tone={done < total ? 'yellow' : 'green'}>
-										{done} из {total}
+										<span className='whitespace-nowrap'>
+											{done} из {total}
+										</span>
 									</Badge>
 								] as [string, JSX.Element]
 						)
