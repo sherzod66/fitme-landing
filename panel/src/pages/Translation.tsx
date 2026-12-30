@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Download, Upload } from 'lucide-react'
-import { type ChangeEvent, useRef } from 'react'
+import { type ChangeEvent, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 
 import { get, post } from '../api'
 import { readCsv, saveCsv } from '../csv'
+import { Check } from '../forms'
 import { useAction } from '../hooks'
 import { useCanEdit } from '../session'
 import { number, plural } from '../texts'
@@ -35,16 +36,20 @@ const itemsOf = ([head = [], ...rows]: string[][]): TItem[] => {
 		)
 	return rows
 		.map(row => ({ ru: row[ru] ?? '', uz: row[uz] ?? '', en: row[en] ?? '' }))
-		.filter(item => item.ru && (item.uz || item.en))
+		.filter(item => (item.ru ? item.uz || item.en : item.uz && item.en))
 }
 
-const load = async (file: File) => {
+const load = async ({ file, isReplacing }: { file: File; isReplacing: boolean }) => {
 	const items = itemsOf(await readCsv(file))
 	if (!items.length) throw new Error('В таблице нет ни одного перевода.')
 	let count = 0
 	for (let i = 0; i < items.length; i += PART)
-		count += (await post<{ count: number }>('/translations', { items: items.slice(i, i + PART) }))
-			.count
+		count += (
+			await post<{ count: number }>('/translations', {
+				items: items.slice(i, i + PART),
+				isReplacing
+			})
+		).count
 	return count
 }
 
@@ -52,6 +57,7 @@ const load = async (file: File) => {
 export const Translation = () => {
 	const canEdit = useCanEdit('programs')
 	const input = useRef<HTMLInputElement>(null)
+	const [isReplacing, setIsReplacing] = useState(false)
 	const { data, error } = useQuery({
 		queryKey: ['/translations'],
 		queryFn: () => get<TMissingText[]>('/translations')
@@ -59,7 +65,7 @@ export const Translation = () => {
 	const upload = useAction(load, undefined, count =>
 		count
 			? toast.success(
-					`Перевод добавлен в ${number(count)} ${plural(count, 'место', 'места', 'мест')}.`
+					`Перевод сохранён в ${number(count)} ${plural(count, 'место', 'места', 'мест')}.`
 				)
 			: toast('Новых переводов нет: в этих текстах перевод уже есть или русский текст изменился.')
 	)
@@ -67,12 +73,19 @@ export const Translation = () => {
 		const file = target.files?.[0]
 		// Тот же файл можно выбрать снова после исправления
 		target.value = ''
-		if (file) upload.mutate(file)
+		if (file) upload.mutate({ file, isReplacing })
 	}
+	const save = (name: string, rows: TMissingText[]) =>
+		saveCsv(name, [HEAD, ...rows.map(({ kind, ru, uz, en }) => [KINDS[kind], ru, uz, en])])
+	const all = useAction(
+		() => get<TMissingText[]>('/translations', { all: 1 }),
+		undefined,
+		rows => save('FIT.ME все тексты', rows)
+	)
 
 	if (error) return <Notice>{error.message}</Notice>
 	if (!data) return <Skeleton />
-	const countOf = (kind: string, language: 'uz' | 'en') =>
+	const countOf = (kind: string, language: 'ru' | 'uz' | 'en') =>
 		data.filter(item => item.kind === kind && !item[language]).length
 	return (
 		<div className='grid gap-4 lg:grid-cols-2'>
@@ -85,6 +98,7 @@ export const Translation = () => {
 								name,
 								[
 									countOf(kind, 'en') && `без английского ${number(countOf(kind, 'en'))}`,
+									countOf(kind, 'ru') && `без русского ${number(countOf(kind, 'ru'))}`,
 									countOf(kind, 'uz') && `без узбекского ${number(countOf(kind, 'uz'))}`
 								]
 									.filter(Boolean)
@@ -105,21 +119,32 @@ export const Translation = () => {
 					<li>Сохраните таблицу в формате «CSV UTF-8» и загрузите сюда.</li>
 				</ol>
 				<p className='mb-4 text-ink-soft'>
-					Готовые переводы таблица не заменит. Чтобы исправить их, откройте сам материал. Пока
-					перевода нет, люди видят русский текст.
+					Если русского текста нет, панель находит место по узбекскому. Пустые клетки ничего не
+					стирают. Пока перевода нет, люди видят русский текст.
 				</p>
+				{canEdit && (
+					<div className='mb-4'>
+						<Check
+							value={isReplacing}
+							onChange={setIsReplacing}
+						>
+							Заменить и готовые переводы текстами из таблицы
+						</Check>
+					</div>
+				)}
 				<div className='flex flex-wrap gap-3'>
 					<Button
 						disabled={!data.length}
-						onClick={() =>
-							saveCsv('FIT.ME перевод', [
-								HEAD,
-								...data.map(({ kind, ru, uz, en }) => [KINDS[kind], ru, uz, en])
-							])
-						}
+						onClick={() => save('FIT.ME перевод', data)}
 					>
 						<Download size={18} />
 						Скачать таблицу
+					</Button>
+					<Button
+						isBusy={all.isPending}
+						onClick={() => all.mutate(undefined)}
+					>
+						Скачать все тексты
 					</Button>
 					{canEdit && (
 						<Button
