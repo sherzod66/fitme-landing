@@ -1,0 +1,36 @@
+@import '@fontsource-variable/onest';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+	body {
+		@apply bg-ground font-sans text-[15px] leading-snug text-ink antialiased;
+	}
+	h1 {
+		@apply text-2xl font-extrabold tracking-tight md:text-[28px];
+	}
+	h2 {
+		@apply text-lg font-bold;
+	}
+	:focus-visible {
+		@apply outline outline-2 outline-offset-2 outline-accent;
+	}
+}
+
+@layer components {
+	/* 16px на телефоне: иначе iPhone приближает страницу при вводе */
+	.input {
+		@apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-ink-soft/70 disabled:bg-ground disabled:text-ink-soft md:text-[15px];
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none !important;
+		transition: none !important;
+	}
+}

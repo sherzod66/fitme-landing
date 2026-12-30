@@ -1,0 +1,131 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { type ReactNode, Suspense, lazy, useEffect } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+
+import { Layout } from './Layout'
+import { ApiError, getMe, setSignedOutHandler } from './api'
+import { SignIn } from './pages/SignIn'
+import { StaffContext, useStaff } from './session'
+import type { TSection } from './types'
+import { Button, Notice, Skeleton } from './ui'
+
+// Каждый раздел загружается, только когда его открывают
+const page = <K extends string>(load: () => Promise<Record<K, () => ReactNode>>, name: K) =>
+	lazy(async () => ({ default: (await load())[name] }))
+
+const Dashboard = page(() => import('./pages/Dashboard'), 'Dashboard')
+const Users = page(() => import('./pages/Users'), 'Users')
+const UserCard = page(() => import('./pages/UserCard'), 'UserCard')
+const Trainers = page(() => import('./pages/Trainers'), 'Trainers')
+const TrainerCard = page(() => import('./pages/TrainerCard'), 'TrainerCard')
+const Complaints = page(() => import('./pages/Complaints'), 'Complaints')
+const Plans = page(() => import('./pages/Plans'), 'Plans')
+const PlanCard = page(() => import('./pages/PlanCard'), 'PlanCard')
+const Bases = page(() => import('./pages/Bases'), 'Bases')
+const Staff = page(() => import('./pages/Staff'), 'Staff')
+const StaffCard = page(() => import('./pages/StaffCard'), 'StaffCard')
+const Journal = page(() => import('./pages/Journal'), 'Journal')
+
+const Allowed = ({ section, children }: { section: TSection; children: ReactNode }) =>
+	useStaff().rights[section] === 'none' ? (
+		<Notice>У вашей роли нет доступа к этому разделу. Права меняет супер-админ.</Notice>
+	) : (
+		children
+	)
+
+export const App = () => {
+	const client = useQueryClient()
+	const { data: staff, error, refetch } = useQuery({ queryKey: ['me'], queryFn: getMe })
+
+	useEffect(() => {
+		setSignedOutHandler(() => {
+			// Данные прошлого сотрудника в памяти не остаются
+			if (client.getQueryData(['me'])) {
+				client.clear()
+				void refetch()
+			}
+		})
+	}, [client, refetch])
+
+	if (error instanceof ApiError && error.status === 401)
+		return <SignIn onDone={me => client.setQueryData(['me'], me)} />
+	if (error)
+		return (
+			<main className='mx-auto grid max-w-md gap-4 px-4 pt-24'>
+				<Notice>{error.message}</Notice>
+				<Button onClick={() => refetch()}>Попробовать ещё раз</Button>
+			</main>
+		)
+	if (!staff) return null
+
+	const open = (section: TSection, element: ReactNode) => (
+		<Allowed section={section}>{element}</Allowed>
+	)
+	return (
+		<StaffContext.Provider value={staff}>
+			<Layout>
+				<Suspense fallback={<Skeleton />}>
+					<Routes>
+						<Route
+							path='/'
+							element={<Dashboard />}
+						/>
+						<Route
+							path='/users'
+							element={open('users', <Users />)}
+						/>
+						<Route
+							path='/users/:id'
+							element={open('users', <UserCard />)}
+						/>
+						<Route
+							path='/trainers'
+							element={open('trainers', <Trainers />)}
+						/>
+						<Route
+							path='/trainers/:id'
+							element={open('trainers', <TrainerCard />)}
+						/>
+						<Route
+							path='/complaints'
+							element={open('trainers', <Complaints />)}
+						/>
+						<Route
+							path='/plans/:kind'
+							element={open('programs', <Plans />)}
+						/>
+						<Route
+							path='/plans/:kind/:id'
+							element={open('programs', <PlanCard />)}
+						/>
+						<Route
+							path='/bases/:kind'
+							element={open('programs', <Bases />)}
+						/>
+						<Route
+							path='/staff'
+							element={open('staff', <Staff />)}
+						/>
+						<Route
+							path='/staff/:id'
+							element={open('staff', <StaffCard />)}
+						/>
+						<Route
+							path='/journal'
+							element={open('journal', <Journal />)}
+						/>
+						<Route
+							path='*'
+							element={
+								<Navigate
+									to='/'
+									replace
+								/>
+							}
+						/>
+					</Routes>
+				</Suspense>
+			</Layout>
+		</StaffContext.Provider>
+	)
+}
