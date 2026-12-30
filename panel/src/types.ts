@@ -940,7 +940,25 @@ export type TPayRules = {
 	rewardsLimit: number
 	planPriceMin: number
 	planPriceMax: number
+	returnPercent: number
+	returnAfterDays: number
+	returnValidDays: number
 	applePrices: { price: number; productId: string }[]
+}
+export type TCancelReason =
+	'PRICE' | 'NO_TIME' | 'NOT_USED' | 'GOAL_DONE' | 'MISSING' | 'TECH' | 'OTHER'
+export type TCancelReasons = {
+	days: number
+	total: number
+	reasons: { reason: TCancelReason; count: number }[]
+	texts: {
+		id: string
+		createdAt: string
+		reason: TCancelReason
+		text: string
+		months: number
+		user: { id: string; name: string } | null
+	}[]
 }
 
 export type TMarathonKind = 'PRO' | 'MASS'
