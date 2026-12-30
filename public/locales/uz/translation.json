@@ -126,6 +126,43 @@
 		"wrongTitle": "Havola ishlamayapti",
 		"wrongText": "Ehtimol, murabbiy dasturni yopgan yoki havolani yangilagan. Undan yangisini so'rang."
 	},
+	"trainer": {
+		"pageTitle": "{{name}}, FIT.ME murabbiyi",
+		"pageTitleNoName": "FIT.ME murabbiyi",
+		"text": "Dastur, ovqatlanish va murabbiy bilan yozishmalar bitta ilovada.",
+		"checked": "FIT.ME tekshirgan",
+		"services": "Xizmatlar va narxlar",
+		"online": "Onlayn",
+		"offline": "Zalda",
+		"weeks_one": "{{count}} hafta",
+		"weeks_other": "{{count}} hafta",
+		"sessions_one": "{{count}} ta mashg'ulot",
+		"sessions_other": "{{count}} ta mashg'ulot",
+		"minutes": "{{count}} daqiqadan",
+		"price": "{{price}} so'm",
+		"code": "Murabbiyning FIT.ME'dagi nomi",
+		"copy": "Nomdan nusxa olish",
+		"copied": "Nomdan nusxa olindi",
+		"step": {
+			"install": "Ilovani telefoningizga o'rnating va hisobingizga kiring.",
+			"open": "«Profil», so'ng «Mening murabbiyim» bo'limini oching.",
+			"code": "«Murabbiy havolasi bilan ochish» tugmasini bosing va nomni kiriting."
+		},
+		"wrongTitle": "Havola ishlamayapti",
+		"wrongText": "Unda xato yo'qligini tekshiring yoki murabbiydan uni qayta yuborishni so'rang. Boshqa murabbiylarni ilovada ko'rish mumkin.",
+		"field": {
+			"WEIGHT_LOSS": "Ozdirish",
+			"MASS": "Vazn olish",
+			"STRENGTH": "Kuch",
+			"GLUTES": "Dumbalar",
+			"NUTRITION": "Ovqatlanish",
+			"POSTPARTUM": "Tug'ruqdan keyin",
+			"REHAB": "Reabilitatsiya",
+			"POSTURE": "Qomat",
+			"STRETCHING": "Cho'zilishlar",
+			"FUNCTIONAL": "Funksional trening"
+		}
+	},
 	"download": {
 		"headline": "Hozir boshla",
 		"statement": "FIT.ME — natijang uchun hammasi.",

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useEffect } from 'react'
+import { type ReactNode, useEffect } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 
@@ -15,10 +15,14 @@ interface IProps {
 	code?: string
 	label: string
 	steps: string[]
+	/** Тексты кнопки, если копируют не код */
+	copyTexts?: { copy: string; copied: string }
+	/** Что показать между текстом и кодом */
+	children?: ReactNode
 }
 
 /** Страница ссылки из приложения: код и что с ним делать */
-function CodePage({ pageTitle, title, text, code, label, steps }: IProps) {
+function CodePage({ pageTitle, title, text, code, label, steps, copyTexts, children }: IProps) {
 	const { t, i18n } = useTranslation()
 	useEffect(() => {
 		const previous = document.title
@@ -32,7 +36,7 @@ function CodePage({ pageTitle, title, text, code, label, steps }: IProps) {
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(code ?? '')
-			toast.success(t('invite.copied'))
+			toast.success(copyTexts?.copied ?? t('invite.copied'))
 		} catch {
 			toast.error(t('invite.notCopied'))
 		}
@@ -67,17 +71,27 @@ function CodePage({ pageTitle, title, text, code, label, steps }: IProps) {
 				</h1>
 				<p className='mt-4 text-center text-base leading-relaxed text-muted'>{text}</p>
 
+				{children}
+
 				{!!code && (
 					<>
 						<div className='mt-8 rounded-2xl border border-ink-line bg-ink-card p-5 text-center'>
 							<p className='text-sm text-muted'>{label}</p>
-							<p className='mt-1 select-all font-premium text-3xl tracking-widest'>{code}</p>
+							<p
+								className={clsx(
+									'mt-1 select-all break-words font-premium',
+									// Код из восьми знаков читают по буквам, а имя тренера целиком
+									code.length > 8 ? 'text-2xl' : 'text-3xl tracking-widest'
+								)}
+							>
+								{code}
+							</p>
 							<button
 								type='button'
 								onClick={copy}
 								className='mt-4 min-h-11 w-full rounded-xl border border-ink-line px-4 text-[15px] transition-colors hover:border-white/20'
 							>
-								{t('invite.copy')}
+								{copyTexts?.copy ?? t('invite.copy')}
 							</button>
 						</div>
 

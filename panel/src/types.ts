@@ -707,9 +707,28 @@ export type TTrainerMoney = {
 		createdAt: string
 		amount: string
 		currency: string
+		method: TPayoutMethod | null
+		last4: string | null
 		comment: string | null
 		staff: TColleague | null
 	}[]
+	/** Без полного номера: он открывается отдельно и попадает в журнал */
+	details: {
+		method: TPayoutMethod
+		last4: string
+		/** Пусто: ключ шифрования на сервере другой, реквизиты нужно ввести заново */
+		holder: string | null
+		updatedAt: string
+	} | null
+}
+export type TPayoutMethod = 'UZCARD' | 'HUMO' | 'ACCOUNT'
+export type TPayoutDetails = {
+	method: TPayoutMethod
+	number: string
+	holder: string
+	pinfl: string
+	mfo?: string
+	updatedAt: string
 }
 export type TTariff = { id: string; name: TText; durationMonths: number }
 export type TPromoCode = {

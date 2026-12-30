@@ -280,6 +280,7 @@ const ACTIONS: Record<string, string> = {
 	'settings.team': 'Изменены сроки и рабочее время',
 	'payment.refund': 'Возвращены деньги',
 	'payout.create': 'Выплата тренеру',
+	'payout.details': 'Открыты реквизиты тренера',
 	'payments.settings': 'Изменены правила оплаты',
 	'promo.create': 'Создан промокод',
 	'promo.on': 'Промокод включён',

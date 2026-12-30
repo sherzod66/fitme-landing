@@ -6,7 +6,7 @@ import { get, post } from '../api'
 import { PAGE_SIZE, useAction, useList } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
 import { date, dateTime, money, number } from '../texts'
-import type { TBalances, TTrainerMoney } from '../types'
+import type { TBalances, TPayoutDetails, TPayoutMethod, TTrainerMoney } from '../types'
 import {
 	Badge,
 	Button,
@@ -24,6 +24,14 @@ import {
 } from '../ui'
 
 import { ItemText } from './Payments'
+
+const METHODS: Record<TPayoutMethod, string> = {
+	UZCARD: 'Карта Uzcard',
+	HUMO: 'Карта Humo',
+	ACCOUNT: 'Счёт ИП или самозанятого'
+}
+/** 8600 1234 5678 2231: так номер легче сверить */
+const spaced = (number: string) => number.replace(/(\d{4})(?=\d)/g, '$1 ')
 
 export const Payouts = () => {
 	const { searchTerm, page, change } = useList('')
@@ -150,6 +158,11 @@ export const PayoutCard = () => {
 							</Button>
 						)}
 					</Card>
+					<Details
+						id={id}
+						details={data.details}
+						canOpen={canEdit}
+					/>
 					<h2>Выплаты</h2>
 					<Table
 						rows={data.payouts}
@@ -157,6 +170,11 @@ export const PayoutCard = () => {
 						columns={[
 							{ title: 'Когда', cell: ({ createdAt }) => dateTime(createdAt) },
 							{ title: 'Сумма', isRight: true, cell: ({ amount }) => money(amount) },
+							{
+								title: 'Куда',
+								cell: ({ method, last4 }) =>
+									method ? `${METHODS[method]} ·${last4}` : 'реквизитов не было'
+							},
 							{ title: 'Как переведено', cell: ({ comment }) => comment ?? '—' },
 							{ title: 'Кто отметил', cell: ({ staff }) => staff?.name ?? '—' }
 						]}
@@ -206,8 +224,69 @@ export const PayoutCard = () => {
 	)
 }
 
+/** Куда переводить. Полный номер открывает сотрудник, который делает выплату */
+const Details = ({
+	id,
+	details,
+	canOpen
+}: {
+	id: string
+	details: TTrainerMoney['details']
+	canOpen: boolean
+}) => {
+	const [full, setFull] = useState<TPayoutDetails>()
+	const open = useAction(() => get<TPayoutDetails>(`/payouts/${id}/details`), undefined, setFull)
+	return (
+		<Card title='Реквизиты'>
+			{!details ? (
+				<p className='max-w-2xl text-ink-soft'>
+					Тренер ещё не указал карту или счёт. За пять дней до выплаты приложение напомнит ему об
+					этом. Поторопить можно в чате поддержки.
+				</p>
+			) : !details.holder ? (
+				<p className='max-w-2xl text-ink-soft'>
+					Реквизиты не открываются: на сервере сменился ключ шифрования. Попросите тренера ввести их
+					заново.
+				</p>
+			) : (
+				<>
+					<Facts
+						items={
+							full
+								? [
+										['Куда', METHODS[full.method]],
+										['Номер', <span className='tabular-nums'>{spaced(full.number)}</span>],
+										...(full.mfo ? ([['МФО банка', full.mfo]] as [string, string][]) : []),
+										['Получатель', full.holder],
+										['ПИНФЛ', <span className='tabular-nums'>{full.pinfl}</span>],
+										['Изменены', dateTime(full.updatedAt)]
+									]
+								: [
+										['Куда', `${METHODS[details.method]} ·${details.last4}`],
+										['Получатель', details.holder],
+										['Изменены', dateTime(details.updatedAt)]
+									]
+						}
+					/>
+					{canOpen && !full && (
+						<div className='mt-3'>
+							<Button
+								isBusy={open.isPending}
+								onClick={() => open.mutate(undefined)}
+							>
+								Показать номер полностью
+							</Button>
+							<p className='mt-2 text-sm text-ink-soft'>Просмотр останется в журнале.</p>
+						</div>
+					)}
+				</>
+			)}
+		</Card>
+	)
+}
+
 const PayoutDialog = ({
-	money: { trainer, balance },
+	money: { trainer, balance, details },
 	onClose
 }: {
 	money: TTrainerMoney
@@ -240,12 +319,18 @@ const PayoutDialog = ({
 				<Facts
 					items={[
 						['Тренер', trainer.name],
-						['Сумма', money(amount)]
+						['Сумма', money(amount)],
+						[
+							'Куда',
+							details
+								? `${METHODS[details.method]} ·${details.last4}`
+								: 'тренер не указал реквизиты'
+						]
 					]}
 				/>
 				<Field
 					label='Как переведено'
-					hint='Например, карта и номер платёжного поручения. Видят только сотрудники.'
+					hint='Например, номер платёжного поручения. Видят только сотрудники.'
 				>
 					{id => (
 						<input

@@ -8,6 +8,7 @@ import SubscriptionTerms from '../screens/SubscriptionTerms'
 import Auth from '../screens/auth/Auth'
 import Invite from '../screens/invite/Invite'
 import PlanLink from '../screens/invite/PlanLink'
+import TrainerLink from '../screens/invite/TrainerLink'
 import Profile from '../screens/profile/Profile'
 import PaymentMethods from '../screens/profile/payment-methods/PaymentMethods'
 import Payments from '../screens/profile/payments/Payments'
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
 	{
 		path: '/p/:code',
 		element: <PlanLink />
+	},
+	{
+		path: '/c/:slug',
+		element: <TrainerLink />
 	},
 	{
 		path: '/stats',

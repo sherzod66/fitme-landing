@@ -126,6 +126,43 @@
 		"wrongTitle": "This link doesn’t work",
 		"wrongText": "The trainer may have closed the program or changed the link. Ask them to send a new one."
 	},
+	"trainer": {
+		"pageTitle": "{{name}}, trainer in FIT.ME",
+		"pageTitleNoName": "A trainer in FIT.ME",
+		"text": "Your program, nutrition and messages with your trainer in one app.",
+		"checked": "Checked by FIT.ME",
+		"services": "Services and prices",
+		"online": "Online",
+		"offline": "At the gym",
+		"weeks_one": "{{count}} week",
+		"weeks_other": "{{count}} weeks",
+		"sessions_one": "{{count}} session",
+		"sessions_other": "{{count}} sessions",
+		"minutes": "{{count}} min each",
+		"price": "{{price}} UZS",
+		"code": "Trainer’s name in FIT.ME",
+		"copy": "Copy the name",
+		"copied": "Name copied",
+		"step": {
+			"install": "Install the app on your phone and sign in.",
+			"open": "Open “Profile”, then “My trainer”.",
+			"code": "Tap “Open a trainer’s link” and enter the name."
+		},
+		"wrongTitle": "This link doesn’t work",
+		"wrongText": "Check it for typos or ask the trainer to send it again. You can find other trainers in the app.",
+		"field": {
+			"WEIGHT_LOSS": "Weight loss",
+			"MASS": "Muscle gain",
+			"STRENGTH": "Strength",
+			"GLUTES": "Glutes",
+			"NUTRITION": "Nutrition",
+			"POSTPARTUM": "Postpartum recovery",
+			"REHAB": "Rehabilitation",
+			"POSTURE": "Posture",
+			"STRETCHING": "Stretching",
+			"FUNCTIONAL": "Functional training"
+		}
+	},
 	"download": {
 		"headline": "Start now",
 		"statement": "FIT.ME — everything for your progress.",
