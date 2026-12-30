@@ -8,7 +8,18 @@ import { Contacts } from '../crm/Contacts'
 import { Check as CheckBox } from '../forms'
 import { useAction, useList, usePage } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
-import { FIELDS, FORM_PARTS, LANGUAGES, ago, date, money, nameOf, number, plural } from '../texts'
+import {
+	FIELDS,
+	FORM_PARTS,
+	LANGUAGES,
+	ago,
+	date,
+	money,
+	nameOf,
+	number,
+	plural,
+	span
+} from '../texts'
 import type { TFormPart, TJournalRow, TTrainerCard, TTrainerService } from '../types'
 import {
 	Badge,
@@ -26,6 +37,7 @@ import {
 } from '../ui'
 
 import { AccountActions } from './AccountActions'
+import { Queue } from './Moderation'
 import { TrainerTariff } from './TrainerTariff'
 import { CheckBadge } from './Trainers'
 
@@ -33,6 +45,8 @@ const TABS = {
 	profile: 'Анкета',
 	students: 'Ученики',
 	programs: 'Программы',
+	reviews: 'Отзывы',
+	results: 'Результаты',
 	journal: 'Журнал'
 }
 type TTab = keyof typeof TABS
@@ -82,6 +96,13 @@ export const TrainerCard = () => {
 			</div>
 			{tab === 'students' && <Students id={id} />}
 			{tab === 'programs' && <Programs trainer={trainer} />}
+			{(tab === 'reviews' || tab === 'results') && (
+				<Queue
+					key={tab}
+					kind={tab}
+					trainerId={id}
+				/>
+			)}
 			{tab === 'journal' && <TrainerJournal id={id} />}
 			{tab === 'profile' && (
 				<div className='grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]'>
@@ -149,6 +170,20 @@ const Profile = ({ trainer }: { trainer: TTrainerCard }) => {
 									]
 								] as [string, string][])
 							: []),
+						[
+							'Оценка',
+							trainer.rating
+								? `${number(trainer.rating.value)} из 5, ${trainer.rating.count} ${plural(trainer.rating.count, 'отзыв', 'отзыва', 'отзывов')}`
+								: 'отзывов ещё нет'
+						],
+						[
+							'Обычно отвечает за',
+							info?.answerMinutes ? span(info.answerMinutes * 60_000) : 'данных пока мало'
+						],
+						[
+							'Остались через месяц',
+							trainer.retention === null ? 'данных пока мало' : `${trainer.retention}% учеников`
+						],
 						['Новых заявок', number(trainer.requests)],
 						['Жалоб за всё время', number(trainer.complaints)]
 					]}

@@ -1,6 +1,7 @@
 import type {
 	TCheck,
 	TContact,
+	TDecision,
 	TFormPart,
 	TInviteStatus,
 	TJournalRow,
@@ -104,7 +105,40 @@ export const COMPLAINT_REASONS: Record<string, string> = {
 	SPAM: 'Спам',
 	PAY_OUTSIDE: 'Просит платить мимо приложения',
 	WRONG_CONTENT: 'Неверное содержание',
+	NO_ANSWER: 'Не отвечает больше двух дней',
 	OTHER: 'Другое'
+}
+
+export const DECISIONS: Record<TDecision, { button: string; text: string; done: string }> = {
+	EXTENDED: {
+		button: 'Продлить занятия бесплатно',
+		text: 'Срок занятий с тренером увеличится, доплачивать никому не нужно. Ученик и тренер получат уведомление.',
+		done: 'Занятия продлены бесплатно'
+	},
+	STOPPED: {
+		button: 'Остановить занятия',
+		text: 'Тренер сразу потеряет доступ к данным ученика. Деньги сами не вернутся: возврат оформляют отдельно, в карточке платежа.',
+		done: 'Занятия остановлены'
+	},
+	SOLVED: {
+		button: 'Отметить разобранной',
+		text: 'Меры уже приняты: например, вы поговорили с тренером или скрыли программу.',
+		done: 'Жалоба разобрана'
+	},
+	DECLINED: {
+		button: 'Отклонить жалобу',
+		text: 'Нарушения нет. Объясните автору, почему вы так решили.',
+		done: 'Нарушение не подтвердилось'
+	}
+}
+export const REVIEW_TAGS: Record<string, string> = {
+	ATTENTIVE: 'внимательный',
+	CLEAR_PLANS: 'понятные планы',
+	FAST_ANSWERS: 'быстро отвечает',
+	HAS_RESULT: 'есть результат',
+	CLEAR_EXERCISES: 'понятные упражнения',
+	RIGHT_LOAD: 'нагрузка по силам',
+	EASY_FOOD: 'простые блюда'
 }
 
 export const TOPICS: Record<TTopic, string> = {
@@ -290,6 +324,12 @@ const ACTIONS: Record<string, string> = {
 	'promo.off': 'Промокод выключен',
 	'referral.approve': 'Приглашение подтверждено',
 	'referral.reject': 'Приглашение отклонено',
+	'review.approve': 'Отзыв опубликован',
+	'review.reject': 'Отзыв отклонён',
+	'result.approve': 'Результат ученика опубликован',
+	'result.reject': 'Результат ученика отклонён',
+	'complaint.chat': 'Открыта переписка по жалобе',
+	'complaint.decide': 'Решение по жалобе',
 	'complaint.resolve': 'Жалоба разобрана',
 	'complaint.reopen': 'Жалоба возвращена в работу'
 }
@@ -305,7 +345,10 @@ const TARGETS: Record<string, string> = {
 	MAILING: 'рассылка',
 	READY_TEXT: 'готовый текст',
 	PROMO_CODE: 'промокод',
-	TRAINER_TARIFF: 'тариф'
+	TRAINER_TARIFF: 'тариф',
+	REVIEW: 'отзыв, автор:',
+	CLIENT_RESULT: 'результат ученика:',
+	COMPLAINT: 'жалоба:'
 }
 
 export const actionText = ({ action }: TJournalRow) => ACTIONS[action] ?? action
@@ -314,7 +357,8 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 	if (targetType === 'PAYMENT') return `платёж ${targetName}`
 	if (targetName) {
 		const kind = TARGETS[targetType ?? '']
-		return kind ? `${kind} «${targetName}»` : targetName
+		if (!kind) return targetName
+		return kind.endsWith(':') ? `${kind} ${targetName}` : `${kind} «${targetName}»`
 	}
 	if (targetType === 'REFERRAL') return 'приглашение друга'
 	return targetType === 'USER' ? 'удалённый аккаунт' : '—'
@@ -328,6 +372,13 @@ export const detailsText = ({ action, details }: TJournalRow) => {
 		return [`${details.from} → ${details.to}`, details.months && `на ${details.months} мес.`]
 			.filter(Boolean)
 			.join(' ')
+	if (action === 'complaint.decide')
+		return [
+			DECISIONS[details.decision as TDecision].done,
+			details.days && days(Number(details.days))
+		]
+			.filter(Boolean)
+			.join(', ')
 	if (action === 'payout.create') return money(Number(details.amount))
 	if (action === 'payment.refund')
 		return [
@@ -378,6 +429,9 @@ export const number = (value: number) => value.toLocaleString('ru-RU')
 export const money = (value: string | number, currency = 'UZS') =>
 	`${number(Number(value))} ${currency === 'UZS' ? 'сум' : currency}`
 
+/** −4,5 кг или +2 см */
+export const change = (value: number, unit: string) =>
+	`${value > 0 ? '+' : '−'}${number(Math.abs(value))} ${unit}`
 export const nameOf = (text?: TText | null) => text?.ru || text?.uz || text?.en || 'Без названия'
 
 const zone = { timeZone: 'Asia/Tashkent' }

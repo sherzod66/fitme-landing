@@ -31,6 +31,8 @@ const UserCard = page(() => import('./pages/UserCard'), 'UserCard')
 const Trainers = page(() => import('./pages/Trainers'), 'Trainers')
 const TrainerCard = page(() => import('./pages/TrainerCard'), 'TrainerCard')
 const Complaints = page(() => import('./pages/Complaints'), 'Complaints')
+const ComplaintCard = page(() => import('./pages/ComplaintCard'), 'ComplaintCard')
+const Moderation = page(() => import('./pages/Moderation'), 'Moderation')
 const Plans = page(() => import('./pages/Plans'), 'Plans')
 const PlanCard = page(() => import('./pages/PlanCard'), 'PlanCard')
 const Builder = page(() => import('./pages/Builder'), 'Builder')
@@ -153,6 +155,14 @@ export const App = () => {
 						<Route
 							path='/complaints'
 							element={open('trainers', <Complaints />)}
+						/>
+						<Route
+							path='/complaints/:id'
+							element={open('trainers', <ComplaintCard />)}
+						/>
+						<Route
+							path='/moderation/:tab?'
+							element={open('trainers', <Moderation />)}
 						/>
 						<Route
 							path='/plans/:kind'

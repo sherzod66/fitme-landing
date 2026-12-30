@@ -17,6 +17,7 @@ import {
 	ScrollText,
 	Send,
 	ShieldCheck,
+	Star,
 	TrendingUp,
 	Users
 } from 'lucide-react'
@@ -62,7 +63,22 @@ const ITEMS: TItem[] = [
 	{ to: '/trainers', base: '/trainers', text: 'Тренеры', icon: ShieldCheck, section: 'trainers' },
 	{ to: '/plans/workout', base: '/plans', text: 'Программы', icon: Dumbbell, section: 'programs' },
 	{ to: '/bases/exercises', base: '/bases', text: 'Базы', icon: Apple, section: 'programs' },
-	{ to: '/complaints', base: '/complaints', text: 'Жалобы', icon: Flag, section: 'trainers' },
+	{
+		to: '/moderation',
+		base: '/moderation',
+		text: 'Модерация',
+		icon: Star,
+		section: 'trainers',
+		count: ({ checks }) => checks.reviews + checks.results
+	},
+	{
+		to: '/complaints',
+		base: '/complaints',
+		text: 'Жалобы',
+		icon: Flag,
+		section: 'trainers',
+		count: ({ checks }) => checks.complaints
+	},
 	{
 		to: '/analytics',
 		base: '/analytics',

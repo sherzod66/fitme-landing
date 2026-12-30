@@ -162,6 +162,9 @@ export type TTrainerCard = TPerson & {
 	students: number
 	requests: number
 	complaints: number
+	rating: { value: number; count: number } | null
+	/** Сколько процентов учеников остались с тренером через месяц */
+	retention: number | null
 	services: TTrainerService[]
 	programs: {
 		id: string
@@ -174,6 +177,7 @@ export type TTrainerCard = TPerson & {
 	trainerInfo:
 		| (NonNullable<TTrainerRow['trainerInfo']> & {
 				birthDate: string
+				answerMinutes: number | null
 				description: string
 				education: string
 				isEducation: boolean
@@ -308,7 +312,7 @@ export type TJournalRow = {
 export type TComplaint = {
 	id: string
 	createdAt: string
-	kind: 'CHAT' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN'
+	kind: 'CHAT' | 'TRAINER' | 'WORKOUT_PLAN' | 'NUTRITION_PLAN'
 	reason: string
 	text: string | null
 	title: TText | null
@@ -317,6 +321,68 @@ export type TComplaint = {
 	targetUser: { id: string; name: string; role: TRole } | null
 	workoutPlan: { id: string; isHidden: boolean } | null
 	nutritionPlan: { id: string; isHidden: boolean } | null
+}
+
+export type TDecision = 'EXTENDED' | 'STOPPED' | 'SOLVED' | 'DECLINED'
+export type TComplaintCard = Omit<TComplaint, 'author'> & {
+	author: { id: string; name: string; role: TRole }
+	resolvedAt: string | null
+	decision: TDecision | null
+	answer: string | null
+	others: number
+	trainerId: string | null
+	hasChat: boolean
+	trainerWroteAt: string | null
+	clientWroteAt: string | null
+	coachings: {
+		id: string
+		startsAt: string
+		endsAt: string
+		status: 'ACTIVE' | 'FINISHED' | 'STOPPED' | 'REFUNDED'
+		service: { name: string; price: number } | null
+		payment: { id: string; number: number; amount: string } | null
+	}[]
+}
+export type TChatLine = {
+	id: string
+	createdAt: string
+	text: string | null
+	senderId: string
+	media: { kind: 'PHOTO' | 'VIDEO' | 'VOICE'; path: string } | null
+}
+export type TShortPerson = { id: string; name: string; role: TRole }
+export type TReviewStatus = 'WAITING' | 'PUBLISHED' | 'REJECTED'
+export type TReviewItem = {
+	id: string
+	status: TReviewStatus
+	sentAt: string
+	reason: string | null
+	rating: number
+	tags: string[]
+	text: string | null
+	weight: number | null
+	author: TShortPerson
+	trainer: TShortPerson | null
+	workoutPlan: { id: string; title: TText } | null
+	nutritionPlan: { id: string; name: TText } | null
+}
+export type TResultItem = {
+	id: string
+	status: TReviewStatus
+	answeredAt: string | null
+	reason: string | null
+	showFace: boolean
+	client: TShortPerson
+	trainer: TShortPerson
+	/** Ровно то, что увидят в приложении */
+	shown: {
+		name: string | null
+		text: string | null
+		weeks: number | null
+		weight: number | null
+		waist: number | null
+		photos: string[]
+	}
 }
 
 export type TDashboard = {
@@ -330,6 +396,8 @@ export type TDashboard = {
 		workouts: number
 		nutrition: number
 		complaints: number
+		reviews: number
+		results: number
 		unfinished: number
 	}
 }
@@ -551,6 +619,7 @@ export type TCounters = {
 	tickets: { waiting: number; late: number; mine: number }
 	/** Приглашения, которые ждут проверки */
 	invites: number
+	checks: { reviews: number; results: number; complaints: number }
 }
 
 export type TFullText = Record<TLanguage, string>

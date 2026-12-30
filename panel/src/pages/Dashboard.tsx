@@ -52,6 +52,18 @@ export const Dashboard = () => {
 			section: 'programs' as const
 		},
 		{
+			text: 'Отзывы ждут проверки',
+			count: data.waiting.reviews,
+			to: '/moderation/reviews',
+			section: 'trainers' as const
+		},
+		{
+			text: 'Результаты учеников ждут проверки',
+			count: data.waiting.results,
+			to: '/moderation/results',
+			section: 'trainers' as const
+		},
+		{
 			text: 'Жалобы ждут решения',
 			count: data.waiting.complaints,
 			to: '/complaints',
