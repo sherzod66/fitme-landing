@@ -9,6 +9,8 @@ export type TSection =
 	| 'marathons'
 	| 'payments'
 	| 'ads'
+	| 'crm'
+	| 'mailings'
 	| 'settings'
 	| 'journal'
 export type TLevel = 'none' | 'view' | 'full'
@@ -367,4 +369,203 @@ export type TAd = {
 	video: string | null
 	link: string
 	isActive: boolean
+}
+
+export type TColleague = { id: string; name: string }
+export type TClient = {
+	id: string
+	name: string
+	avatar: string | null
+	phoneNumber: string | null
+	language: TLanguage
+	role: TRole
+}
+export type TPremiumState = {
+	status: string
+	expiresAt: string
+	autoRenew: boolean
+	plan: { name: TText } | null
+}
+
+export type TTaskKind = 'TRAINER_CHECK' | 'COMPLAINT' | 'CLIENT' | 'MANUAL'
+export type TTaskResult = 'SOLVED' | 'REFUSED' | 'NO_ANSWER' | 'NOT_NEEDED'
+export type TContact = 'CALLED' | 'NO_ANSWER' | 'WROTE'
+export type TTaskRow = {
+	id: string
+	createdAt: string
+	kind: TTaskKind
+	section: TSection
+	title: string | null
+	text: string | null
+	dueAt: string
+	status: 'OPEN' | 'DONE' | 'CANCELED'
+	result: TTaskResult | null
+	doneAt: string | null
+	user: TClient | null
+	staff: TColleague | null
+	doneBy: TColleague | null
+	rule: TColleague | null
+}
+export type TTaskStep = {
+	id: string
+	createdAt: string
+	contact: TContact | null
+	text: string | null
+	staffName?: string | null
+}
+export type TPastTask = {
+	id: string
+	createdAt: string
+	title: string | null
+	status: TTaskRow['status']
+	result: TTaskResult | null
+	doneAt: string | null
+	doneBy: TColleague | null
+	steps: TTaskStep[]
+}
+export type TTaskCard = TTaskRow & {
+	script: TReadyText | null
+	steps: TTaskStep[]
+	history: TPastTask[]
+	person: {
+		createdAt: string
+		lastSeenAt: string | null
+		email: string
+		questionnaire: { goal: string } | null
+		premium: TPremiumState | null
+		onboarding: { done: number; total: number; next: TText | null } | null
+	} | null
+}
+
+export type TTopic = 'PAYMENT' | 'ACCOUNT' | 'WORKOUT' | 'NUTRITION' | 'TRAINER' | 'OTHER'
+export type TTicketRow = {
+	id: string
+	number: number
+	createdAt: string
+	topic: TTopic
+	status: 'OPEN' | 'DONE'
+	waitingSince: string | null
+	dueAt: string | null
+	closedAt: string | null
+	rating: number | null
+	user: TClient
+	staff: TColleague | null
+	last: { text: string; isStaff: boolean; createdAt: string } | null
+}
+export type TTicketMessage = {
+	id: string
+	createdAt: string
+	isStaff: boolean
+	isNote: boolean
+	staffName: string | null
+	text: string
+}
+export type TTicketCard = Omit<TTicketRow, 'last' | 'user'> & {
+	userReadAt: string
+	messages: TTicketMessage[]
+	earlier: Pick<TTicketRow, 'id' | 'number' | 'createdAt' | 'topic' | 'status'>[]
+	history: TPastTask[]
+	user: TClient & {
+		email: string
+		createdAt: string
+		lastSeenAt: string | null
+		premium: TPremiumState | null
+		phone: { platform: string; version: string | null } | null
+	}
+}
+
+export type TCounters = {
+	tasks: { open: number; late: number; mine: number }
+	tickets: { waiting: number; late: number; mine: number }
+}
+
+export type TFullText = Record<TLanguage, string>
+export type TTalkStep = { title: string; hint?: string; ru: string; uz: string }
+export type TReadyText = { id: string; name: string; used?: number } & (
+	| { kind: 'TALK'; content: { steps: TTalkStep[] } }
+	| { kind: 'REPLY'; content: TFullText }
+	| { kind: 'PUSH'; content: { title: TFullText; body: TFullText } }
+)
+
+export type TTeamSettings = {
+	workFrom: number
+	workTo: number
+	trainerCheck: number
+	complaint: number
+	support: number
+	payment: number
+}
+export type TTeamFacts = {
+	tickets: number
+	answerSeconds: number | null
+	tasks: number
+	calls: number
+	rating: number | null
+	ratings: number
+	returned: number
+}
+export type TTeamResults = {
+	month: string
+	total: TTeamFacts
+	staff: (TColleague & TTeamFacts & { position: TPosition })[]
+	days: {
+		id: string
+		tickets: number
+		tasks: number
+		calls: number
+		answerSeconds: number | null
+	}[]
+}
+
+export type TRule = {
+	id: string
+	name: string
+	isOn: boolean
+	trigger: string
+	days: number
+	title: TFullText | null
+	body: TFullText | null
+	screen: string
+	isOffer: boolean
+	waitHours: number
+	hasTask: boolean
+	taskText: string | null
+	taskHours: number
+	isPhoneOnly: boolean
+	dailyLimit: number
+	scriptId: string | null
+	stats: { cases: number; notified: number; helped: number; paid: number; tasks: number } | null
+}
+
+export type TConditions = {
+	role?: 'USER' | 'TRAINER'
+	language?: TLanguage
+	gender?: 'MALE' | 'FEMALE'
+	goal?: string
+	premium?: 'ACTIVE' | 'ENDED' | 'NEVER'
+	newDays?: number
+	activeDays?: number
+	inactiveDays?: number
+	noFoodDays?: number
+	noWorkoutDays?: number
+	trainerId?: string
+	trainerNeeds?: 'PROGRAMS' | 'STUDENTS'
+}
+export type TPeopleList = { id: string; name: string; conditions: TConditions; people: number }
+export type TMailing = {
+	id: string
+	createdAt: string
+	name: string
+	title: TFullText
+	body: TFullText
+	screen: string
+	isOffer: boolean
+	conditions: TConditions
+	status: 'DRAFT' | 'SCHEDULED' | 'SENDING' | 'SENT' | 'CANCELED'
+	sendAt: string | null
+	sentAt: string | null
+	people: number
+	pushed: number
+	opened: number
+	staff: TColleague | null
 }

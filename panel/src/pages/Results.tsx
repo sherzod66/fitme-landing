@@ -5,36 +5,10 @@ import { Download } from 'lucide-react'
 import { Bars } from '../Bars'
 import { get } from '../api'
 import { useList } from '../hooks'
+import { MonthSelect, nameOfMonth, shift } from '../months'
 import { money, number, plural } from '../texts'
 import type { TMonth, TResults } from '../types'
 import { Button, Card, Facts, Notice, Skeleton, Table } from '../ui'
-
-const MONTHS: [string, string, string][] = [
-	['январь', 'январе', 'января'],
-	['февраль', 'феврале', 'февраля'],
-	['март', 'марте', 'марта'],
-	['апрель', 'апреле', 'апреля'],
-	['май', 'мае', 'мая'],
-	['июнь', 'июне', 'июня'],
-	['июль', 'июле', 'июля'],
-	['август', 'августе', 'августа'],
-	['сентябрь', 'сентябре', 'сентября'],
-	['октябрь', 'октябре', 'октября'],
-	['ноябрь', 'ноябре', 'ноября'],
-	['декабрь', 'декабре', 'декабря']
-]
-const partsOf = (month: string) => month.split('-').map(Number) as [number, number]
-const nameOfMonth = (month: string, form = 0) => MONTHS[partsOf(month)[1] - 1][form]
-const shift = (month: string, by: number) => {
-	const [year, index] = partsOf(month)
-	return new Date(Date.UTC(year, index - 1 + by)).toISOString().slice(0, 7)
-}
-const monthsFrom = (first: string, last: string) => {
-	const list = []
-	for (let month = last; month >= first && list.length < 36; month = shift(month, -1))
-		list.push(month)
-	return list
-}
 
 /** «Из 100»: сколько пришлось бы на сто человек */
 const of = (part: number, whole: number, base = 100) =>
@@ -185,26 +159,15 @@ export const Results = () => {
 		{ name: 'Продажи программ FIT.ME', value: now.programs }
 	]
 	const { good, check } = notesOf(now, before, where)
-	const current = new Date(Date.now() + 5 * 3_600_000).toISOString().slice(0, 7)
 
 	return (
 		<div className={clsx('grid gap-4', isPlaceholderData && 'opacity-60')}>
 			<div className='flex flex-wrap items-center justify-between gap-3'>
-				<select
-					aria-label='Месяц'
+				<MonthSelect
 					value={month}
-					onChange={({ target }) => go({ month: target.value })}
-					className='input w-auto'
-				>
-					{monthsFrom(data.firstMonth, current).map(value => (
-						<option
-							key={value}
-							value={value}
-						>
-							{nameOfMonth(value)} {partsOf(value)[0]}
-						</option>
-					))}
-				</select>
+					first={data.firstMonth}
+					onChange={value => go({ month: value })}
+				/>
 				<Button onClick={() => download(data)}>
 					<Download size={18} />
 					Скачать отчёт

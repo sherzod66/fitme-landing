@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { useSearchParams } from 'react-router-dom'
 
 import { get } from './api'
-import type { TPage } from './types'
+import type { TCounters, TPage } from './types'
 
 export const PAGE_SIZE = 25
 
@@ -64,6 +64,14 @@ export const useAction = <T, R = unknown>(
 		onError: error => toast.error(error.message)
 	})
 }
+
+/** Числа у пунктов меню: обновляются сами раз в минуту */
+export const useCounters = () =>
+	useQuery({
+		queryKey: ['/counters'],
+		queryFn: () => get<TCounters>('/counters'),
+		refetchInterval: 60_000
+	}).data
 
 export const useDelayed = <T>(value: T, delay = 350) => {
 	const [delayed, setDelayed] = useState(value)

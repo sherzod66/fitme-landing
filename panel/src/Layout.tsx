@@ -7,10 +7,14 @@ import {
 	Flag,
 	KeyRound,
 	Languages,
+	ListChecks,
 	LogOut,
 	type LucideIcon,
 	Megaphone,
 	Menu,
+	MessageCircle,
+	ScrollText,
+	Send,
 	ShieldCheck,
 	TrendingUp,
 	Users
@@ -19,9 +23,10 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 
 import { post } from './api'
+import { useCounters } from './hooks'
 import { useStaff } from './session'
 import { POSITIONS } from './texts'
-import type { TSection } from './types'
+import type { TCounters, TSection } from './types'
 import { Logo } from './ui'
 
 type TItem = {
@@ -31,9 +36,26 @@ type TItem = {
 	text: string
 	icon: LucideIcon
 	section?: TSection
+	/** Сколько ждёт решения */
+	count?: (counters: TCounters) => number
 }
 const ITEMS: TItem[] = [
 	{ to: '/', base: '/', text: 'Сводка', icon: BarChart3 },
+	{
+		to: '/tasks',
+		base: '/tasks',
+		text: 'Задачи',
+		icon: ListChecks,
+		count: ({ tasks }) => tasks.open
+	},
+	{
+		to: '/tickets',
+		base: '/tickets',
+		text: 'Обращения',
+		icon: MessageCircle,
+		section: 'crm',
+		count: ({ tickets }) => tickets.waiting
+	},
 	{ to: '/users', base: '/users', text: 'Пользователи', icon: Users, section: 'users' },
 	{ to: '/trainers', base: '/trainers', text: 'Тренеры', icon: ShieldCheck, section: 'trainers' },
 	{ to: '/plans/workout', base: '/plans', text: 'Программы', icon: Dumbbell, section: 'programs' },
@@ -45,6 +67,20 @@ const ITEMS: TItem[] = [
 		text: 'Показатели',
 		icon: TrendingUp,
 		section: 'payments'
+	},
+	{
+		to: '/mailings',
+		base: '/mailings',
+		text: 'Рассылки',
+		icon: Send,
+		section: 'mailings'
+	},
+	{
+		to: '/team',
+		base: '/team',
+		text: 'Работа с клиентами',
+		icon: ScrollText,
+		section: 'crm'
 	},
 	{ to: '/ads', base: '/ads', text: 'Реклама', icon: Megaphone, section: 'ads' },
 	{
@@ -60,9 +96,17 @@ const ITEMS: TItem[] = [
 /** Сколько разделов помещается внизу экрана телефона. Остальные в «Ещё» */
 const ON_PHONE = 4
 
+const Count = ({ value }: { value?: number }) =>
+	value ? (
+		<span className='ml-auto min-w-[22px] rounded-full bg-accent px-1.5 text-center text-xs font-bold leading-[20px] text-white'>
+			{value > 99 ? '99+' : value}
+		</span>
+	) : null
+
 export const Layout = ({ children }: { children: ReactNode }) => {
 	const staff = useStaff()
 	const { pathname } = useLocation()
+	const counters = useCounters()
 	const [isMore, setIsMore] = useState(false)
 	useEffect(() => setIsMore(false), [pathname])
 
@@ -96,6 +140,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 						>
 							<item.icon size={18} />
 							{item.text}
+							<Count value={counters && item.count?.(counters)} />
 						</NavLink>
 					))}
 				</nav>
@@ -144,6 +189,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 							>
 								<item.icon size={20} />
 								{item.text}
+								<Count value={counters && item.count?.(counters)} />
 							</NavLink>
 						))}
 						<button
@@ -171,7 +217,12 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 							isOpen(item) && !isMore ? 'text-accent' : 'text-ink-soft'
 						)}
 					>
-						<item.icon size={20} />
+						<span className='relative'>
+							<item.icon size={20} />
+							<span className='absolute -top-1.5 left-3'>
+								<Count value={counters && item.count?.(counters)} />
+							</span>
+						</span>
 						{item.text === 'Пользователи' ? 'Люди' : item.text}
 					</NavLink>
 				))}

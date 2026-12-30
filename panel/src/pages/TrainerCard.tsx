@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 
 import { JournalTable } from '../JournalTable'
 import { fileUrl, get, put } from '../api'
+import { Contacts } from '../crm/Contacts'
 import { useAction, useList, usePage } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
 import { LANGUAGES, ago, date, money, nameOf, number, plural } from '../texts'
@@ -85,7 +86,10 @@ export const TrainerCard = () => {
 					<Profile trainer={trainer} />
 					<div className='grid gap-4'>
 						<Check trainer={trainer} />
-						<AccountActions {...trainer} />
+						<div className='grid min-w-0 gap-4'>
+							<Contacts user={trainer} />
+							<AccountActions {...trainer} />
+						</div>
 					</div>
 				</div>
 			)}

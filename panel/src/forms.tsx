@@ -24,6 +24,7 @@ export const TextField = ({
 	hint,
 	value,
 	isRequired,
+	isFull,
 	rows,
 	maxLength = 5000,
 	isUrl,
@@ -33,6 +34,8 @@ export const TextField = ({
 	hint?: string
 	value: TFullText
 	isRequired?: boolean
+	/** Обязательны все три языка */
+	isFull?: boolean
 	/** Больше нуля: поле в несколько строк */
 	rows?: number
 	maxLength?: number
@@ -48,7 +51,7 @@ export const TextField = ({
 					lang: code,
 					value: value[code],
 					maxLength,
-					required: isRequired && code !== 'en',
+					required: isFull || (isRequired && code !== 'en'),
 					className: 'input',
 					onChange: ({ target }: { target: { value: string } }) =>
 						onChange({ ...value, [code]: target.value })

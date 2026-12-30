@@ -15,6 +15,14 @@ const page = <K extends string>(load: () => Promise<Record<K, () => ReactNode>>,
 
 const Dashboard = page(() => import('./pages/Dashboard'), 'Dashboard')
 const Analytics = page(() => import('./pages/Analytics'), 'Analytics')
+const Tasks = page(() => import('./pages/Tasks'), 'Tasks')
+const TaskCard = page(() => import('./pages/TaskCard'), 'TaskCard')
+const Tickets = page(() => import('./pages/Tickets'), 'Tickets')
+const TicketCard = page(() => import('./pages/TicketCard'), 'TicketCard')
+const Mailings = page(() => import('./pages/Mailings'), 'Mailings')
+const RuleForm = page(() => import('./pages/RuleForm'), 'RuleForm')
+const MailingForm = page(() => import('./pages/MailingForm'), 'MailingForm')
+const Team = page(() => import('./pages/Team'), 'Team')
 const Users = page(() => import('./pages/Users'), 'Users')
 const UserCard = page(() => import('./pages/UserCard'), 'UserCard')
 const Trainers = page(() => import('./pages/Trainers'), 'Trainers')
@@ -77,6 +85,38 @@ export const App = () => {
 						<Route
 							path='/analytics/:kind?'
 							element={open('payments', <Analytics />)}
+						/>
+						<Route
+							path='/tasks'
+							element={<Tasks />}
+						/>
+						<Route
+							path='/tasks/:id'
+							element={<TaskCard />}
+						/>
+						<Route
+							path='/tickets'
+							element={open('crm', <Tickets />)}
+						/>
+						<Route
+							path='/tickets/:id'
+							element={open('crm', <TicketCard />)}
+						/>
+						<Route
+							path='/mailings/:tab?'
+							element={open('mailings', <Mailings />)}
+						/>
+						<Route
+							path='/mailings/rules/:id'
+							element={open('mailings', <RuleForm />)}
+						/>
+						<Route
+							path='/mailings/letters/:id'
+							element={open('mailings', <MailingForm />)}
+						/>
+						<Route
+							path='/team/:tab?'
+							element={open('crm', <Team />)}
 						/>
 						<Route
 							path='/users'

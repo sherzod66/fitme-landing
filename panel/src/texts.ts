@@ -1,5 +1,6 @@
 import type {
 	TCheck,
+	TContact,
 	TJournalRow,
 	TLanguage,
 	TLevel,
@@ -7,7 +8,9 @@ import type {
 	TPremiumSource,
 	TRole,
 	TSection,
-	TText
+	TTaskResult,
+	TText,
+	TTopic
 } from './types'
 
 export const POSITIONS: Record<TPosition, string> = {
@@ -21,7 +24,7 @@ export const POSITION_HINTS: Record<TPosition, string> = {
 	SUPER_ADMIN: 'Владелец: доступно всё, в том числе цены и права сотрудников',
 	ADMIN: 'Ведёт людей, тренеров, программы и рекламу. Цены не меняет',
 	MODERATOR: 'Проверяет тренеров, программы и базы. Платежей не видит',
-	COORDINATOR: 'Помогает людям и тренерам. Смотрит, но ничего не меняет',
+	COORDINATOR: 'Отвечает в поддержке, звонит людям, помогает тренерам',
 	FINANCE: 'Работает с платежами и выплатами'
 }
 export const SECTION_NAMES: Record<TSection, string> = {
@@ -32,6 +35,8 @@ export const SECTION_NAMES: Record<TSection, string> = {
 	marathons: 'Марафоны и челлендж',
 	payments: 'Платежи и выплаты',
 	ads: 'Реклама и партнёры',
+	crm: 'Задачи и обращения',
+	mailings: 'Рассылки и правила',
 	settings: 'Настройки и цены',
 	journal: 'Журнал'
 }
@@ -93,6 +98,82 @@ export const COMPLAINT_REASONS: Record<string, string> = {
 	OTHER: 'Другое'
 }
 
+export const TOPICS: Record<TTopic, string> = {
+	PAYMENT: 'Оплата и Premium',
+	ACCOUNT: 'Вход и профиль',
+	WORKOUT: 'Тренировки',
+	NUTRITION: 'Питание',
+	TRAINER: 'Тренер',
+	OTHER: 'Другое'
+}
+export const TASK_RESULTS: Record<TTaskResult, string> = {
+	SOLVED: 'Вопрос решён',
+	REFUSED: 'Человек отказался',
+	NO_ANSWER: 'Связаться не удалось',
+	NOT_NEEDED: 'Уже неактуально'
+}
+export const CONTACTS: Record<TContact, string> = {
+	CALLED: 'Поговорили по телефону',
+	NO_ANSWER: 'Не дозвонились',
+	WROTE: 'Написали'
+}
+/** Что открывает уведомление */
+export const SCREENS: Record<string, string> = {
+	HOME: 'Главный экран',
+	WORKOUT_LAYOUT: 'Тренировки',
+	NUTRITION_LAYOUT: 'Питание',
+	BILLING: 'Подписка и платежи',
+	ONBOARDING: 'Знакомство с FIT.ME',
+	MY_TRAINER: 'Мой тренер'
+}
+/** Когда срабатывает правило. {n} — число дней */
+export const TRIGGERS: Record<string, { name: string; when: (days: number) => string }> = {
+	NEW_NO_FOOD: {
+		name: 'Новый человек не записал еду',
+		when: n => `Прошло ${days(n)} после регистрации, а в дневнике питания пусто`
+	},
+	NEW_NO_WORKOUT: {
+		name: 'Новый человек не тренировался',
+		when: n => `Прошло ${days(n)} после регистрации, а тренировок нет`
+	},
+	FOOD_STOPPED: {
+		name: 'Перестал записывать питание',
+		when: n => `${days(n)} подряд без записей о питании`
+	},
+	WORKOUT_STOPPED: {
+		name: 'Перестал тренироваться',
+		when: n => `Прошло ${days(n)} после последней тренировки`
+	},
+	ONBOARDING_STUCK: {
+		name: 'Остановился на чек-листе',
+		when: n => `${days(n)} нет новых шагов в знакомстве с FIT.ME`
+	},
+	PAYMENT_FAILED: {
+		name: 'Оплата не прошла',
+		when: n => (n ? `Оплата не прошла, и за ${days(n)} человек её не повторил` : 'Оплата не прошла')
+	},
+	PAYER_LOST: {
+		name: 'Платит, но не заходит',
+		when: n => `Premium оплачен, а приложение не открывали ${days(n)}`
+	},
+	PREMIUM_ENDING: {
+		name: 'Premium скоро закончится',
+		when: n => `До конца Premium ${days(n)}, автопродления нет`
+	},
+	PREMIUM_ENDED: {
+		name: 'Premium закончился',
+		when: n => `Прошло ${days(n)} после окончания Premium`
+	},
+	TRAINER_NO_STUDENTS: {
+		name: 'Тренер без учеников',
+		when: n => `Прошло ${days(n)} после проверки тренера, а учеников нет`
+	},
+	TRAINER_NO_PROGRAMS: {
+		name: 'Тренер без программ',
+		when: n => `Прошло ${days(n)} после проверки тренера, а программ в каталоге нет`
+	}
+}
+
 const ACTIONS: Record<string, string> = {
 	'staff.create': 'Добавлен сотрудник',
 	'staff.update': 'Изменена карточка сотрудника',
@@ -131,6 +212,20 @@ const ACTIONS: Record<string, string> = {
 	'material.create': 'Добавление',
 	'material.update': 'Изменение',
 	'material.remove': 'Удаление',
+	'task.done': 'Закрыта задача о клиенте',
+	'ticket.close': 'Закрыто обращение',
+	'rule.create': 'Добавлено правило',
+	'rule.update': 'Изменено правило',
+	'rule.on': 'Правило включено',
+	'rule.off': 'Правило выключено',
+	'rule.remove': 'Правило удалено',
+	'mailing.send': 'Рассылка поставлена на отправку',
+	'mailing.cancel': 'Отправка рассылки отменена',
+	'mailing.remove': 'Черновик рассылки удалён',
+	'readyText.create': 'Добавлен готовый текст',
+	'readyText.update': 'Изменён готовый текст',
+	'readyText.remove': 'Удалён готовый текст',
+	'settings.team': 'Изменены сроки и рабочее время',
 	'complaint.resolve': 'Жалоба разобрана',
 	'complaint.reopen': 'Жалоба возвращена в работу'
 }
@@ -141,7 +236,10 @@ const TARGETS: Record<string, string> = {
 	PRODUCT: 'продукт',
 	CATEGORY: 'категория',
 	FITNESS_GUIDE: 'статья',
-	APP_TEXT: 'текст'
+	APP_TEXT: 'текст',
+	RULE: 'правило',
+	MAILING: 'рассылка',
+	READY_TEXT: 'готовый текст'
 }
 
 export const actionText = ({ action }: TJournalRow) => ACTIONS[action] ?? action
@@ -158,6 +256,9 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 export const detailsText = ({ action, details }: TJournalRow) => {
 	if (!details) return null
 	if (action === 'premium.grant') return days(Number(details.days))
+	if (action === 'ticket.close') return `№ ${details.number}`
+	if (action === 'mailing.send') return dateTime(String(details.sendAt))
+	if (action === 'task.done') return TASK_RESULTS[details.result as TTaskResult]
 	if (action === 'staff.create') return POSITIONS[details.position as TPosition]
 	const role = details.role as { from: TRole; to: TRole } | undefined
 	if (role) return `${ROLES[role.from]} → ${ROLES[role.to]}`
@@ -245,3 +346,22 @@ export const deviceText = (userAgent?: string | null) => {
 						: ''
 	return system ? `${browser}, ${system}` : browser
 }
+
+export const hours = (count: number) => `${count} ${plural(count, 'час', 'часа', 'часов')}`
+
+/** «25 мин», «3 ч», «2 дня»: сколько прошло или осталось */
+export const span = (milliseconds: number) => {
+	const minutes = Math.max(1, Math.round(Math.abs(milliseconds) / 60_000))
+	if (minutes < 60) return `${minutes} мин`
+	if (minutes < 48 * 60) return `${Math.round(minutes / 60)} ч`
+	return days(Math.round(minutes / 1440))
+}
+
+/** Время в поле ввода всегда ташкентское, где бы ни был сотрудник */
+export const toInput = (moment: Date) =>
+	new Date(moment.getTime() + 5 * 3600_000).toISOString().slice(0, 16)
+export const fromInput = (value: string) => new Date(`${value}:00+05:00`).toISOString()
+
+/** Подставляет в готовый текст имя, тариф, дату и имя сотрудника */
+export const fill = (text: string, values: Record<string, string | null | undefined>) =>
+	text.replace(/\{(имя|сотрудник|тариф|дата)\}/g, (slot, key: string) => values[key] || slot)

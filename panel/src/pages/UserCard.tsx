@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { JournalTable } from '../JournalTable'
 import { get, post } from '../api'
+import { Contacts } from '../crm/Contacts'
 import { useAction, useList, usePage } from '../hooks'
 import { useCanEdit } from '../session'
 import {
@@ -108,7 +109,10 @@ export const UserCard = () => {
 							</Card>
 						)}
 					</div>
-					<AccountActions {...user} />
+					<div className='grid min-w-0 gap-4'>
+						<Contacts user={user} />
+						<AccountActions {...user} />
+					</div>
 				</div>
 			)}
 		</>
