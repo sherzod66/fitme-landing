@@ -261,3 +261,45 @@ export type TDashboard = {
 	trainersChecked: number
 	waiting: { trainers: number; complaints: number; unfinished: number }
 }
+
+type TMoneyKind = 'premium' | 'fitme' | 'trainers'
+export type TMonth = {
+	premium: number
+	programs: number
+	trainers: number
+	currencies: { kind: TMoneyKind; currency: string; amount: number; count: number }[]
+	payments: number
+	refunded: number
+	payers: number
+	yearly: number
+	ended: number
+	left: number
+	installs: number
+	installsPaid: number
+	trainersWithStudents: number
+}
+export type TResults = {
+	month: string
+	isOver: boolean
+	firstMonth: string
+	now: TMonth
+	before: TMonth
+	trainers: { id: string; name: string; students: number; payments: number; amount: number }[]
+}
+
+export type TFunnelStep =
+	| 'install'
+	| `survey${1 | 2 | 3 | 4 | 5 | 6 | 7}`
+	| 'signUp'
+	| 'registered'
+	| 'food'
+	| 'workout'
+	| 'window'
+	| 'paid'
+	| 'paidTwice'
+export type TFunnel = {
+	since: string | null
+	steps: Record<TFunnelStep, number>
+	windows: { source: string; opened: number; continued: number; paid: number; amount: number }[]
+	notPaid: { window: number; payment: number; card: number }
+}

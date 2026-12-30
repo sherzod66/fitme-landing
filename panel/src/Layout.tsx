@@ -10,6 +10,7 @@ import {
 	type LucideIcon,
 	Menu,
 	ShieldCheck,
+	TrendingUp,
 	Users
 } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -36,6 +37,13 @@ const ITEMS: TItem[] = [
 	{ to: '/plans/workout', base: '/plans', text: 'Программы', icon: Dumbbell, section: 'programs' },
 	{ to: '/bases/exercises', base: '/bases', text: 'Базы', icon: Apple, section: 'programs' },
 	{ to: '/complaints', base: '/complaints', text: 'Жалобы', icon: Flag, section: 'trainers' },
+	{
+		to: '/analytics',
+		base: '/analytics',
+		text: 'Показатели',
+		icon: TrendingUp,
+		section: 'payments'
+	},
 	{ to: '/staff', base: '/staff', text: 'Сотрудники и права', icon: KeyRound, section: 'staff' },
 	{ to: '/journal', base: '/journal', text: 'Журнал', icon: FileText, section: 'journal' }
 ]

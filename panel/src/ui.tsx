@@ -379,8 +379,8 @@ export const Facts = ({ items }: { items: [string, ReactNode][] }) => (
 				key={name}
 				className='flex items-baseline justify-between gap-4 border-t border-line py-2.5 first:border-0 first:pt-0 last:pb-0'
 			>
-				<dt className='shrink-0 text-ink-soft'>{name}</dt>
-				<dd className='min-w-0 break-words text-right font-medium'>{value ?? '—'}</dd>
+				<dt className='text-ink-soft'>{name}</dt>
+				<dd className='min-w-10 break-words text-right font-medium'>{value ?? '—'}</dd>
 			</div>
 		))}
 	</dl>

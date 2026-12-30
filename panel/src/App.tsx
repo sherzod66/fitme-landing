@@ -14,6 +14,7 @@ const page = <K extends string>(load: () => Promise<Record<K, () => ReactNode>>,
 	lazy(async () => ({ default: (await load())[name] }))
 
 const Dashboard = page(() => import('./pages/Dashboard'), 'Dashboard')
+const Analytics = page(() => import('./pages/Analytics'), 'Analytics')
 const Users = page(() => import('./pages/Users'), 'Users')
 const UserCard = page(() => import('./pages/UserCard'), 'UserCard')
 const Trainers = page(() => import('./pages/Trainers'), 'Trainers')
@@ -69,6 +70,10 @@ export const App = () => {
 						<Route
 							path='/'
 							element={<Dashboard />}
+						/>
+						<Route
+							path='/analytics/:kind?'
+							element={open('payments', <Analytics />)}
 						/>
 						<Route
 							path='/users'
