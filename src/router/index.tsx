@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router-dom'
 import WrappedApp from '../App'
 import ProtectedRoute from '../components/auth/ProtectedRoute'
 import FeedbackForm from '../screens/DeleteAccount'
+import NotFound from '../screens/NotFound'
 import PrivacyPolicy from '../screens/Policy'
 import SubscriptionTerms from '../screens/SubscriptionTerms'
 import Auth from '../screens/auth/Auth'
@@ -82,5 +83,9 @@ export const router = createBrowserRouter([
 				element: <Subscribe />
 			}
 		]
+	},
+	{
+		path: '*',
+		element: <NotFound />
 	}
 ])

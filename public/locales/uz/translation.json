@@ -305,5 +305,10 @@
 		"closedText": "Uni zal administratori FIT.ME yuborgan havola orqali ochadi. Mehmon bo'lsangiz, ilovadagi kodni qabulxonada ko'rsating.",
 		"oldTitle": "Havola endi ishlamaydi",
 		"oldText": "FIT.ME'dan yangisini so'rang: +998 90 030-37-77."
+	},
+	"notFound": {
+		"pageTitle": "Sahifa topilmadi | FIT.ME",
+		"title": "Bunday sahifa yo'q",
+		"text": "Manzilni tekshiring: unda xato bo'lishi mumkin. Mashg'ulotlar, ovqatlanish va murabbiylar sizni ilovada kutmoqda."
 	}
 }

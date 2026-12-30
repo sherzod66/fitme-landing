@@ -305,5 +305,10 @@
 		"closedText": "Gym staff open it with a link from FIT.ME. If you are a guest, show the code in the app at the front desk.",
 		"oldTitle": "This link no longer works",
 		"oldText": "Ask FIT.ME for a new one: +998 90 030-37-77."
+	},
+	"notFound": {
+		"pageTitle": "Page not found | FIT.ME",
+		"title": "There is no such page",
+		"text": "Check the address: there may be a typo in it. Workouts, nutrition and trainers are waiting for you in the app."
 	}
 }
