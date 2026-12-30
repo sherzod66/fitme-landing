@@ -48,6 +48,8 @@ const MarathonForm = page(() => import('./marathon/MarathonForm'), 'MarathonForm
 const MarathonTasks = page(() => import('./marathon/MarathonTasks'), 'MarathonTasks')
 const MarathonCard = page(() => import('./marathon/MarathonCard'), 'MarathonCard')
 const MemberCard = page(() => import('./marathon/MemberCard'), 'MemberCard')
+const Challenges = page(() => import('./challenge/Challenges'), 'Challenges')
+const ChallengeCard = page(() => import('./challenge/ChallengeCard'), 'ChallengeCard')
 const Journal = page(() => import('./pages/Journal'), 'Journal')
 
 const Allowed = ({ section, children }: { section: TSection; children: ReactNode }) =>
@@ -194,6 +196,14 @@ export const App = () => {
 						<Route
 							path='/plans/:kind/:id'
 							element={open('programs', <PlanCard />)}
+						/>
+						<Route
+							path='/challenges'
+							element={open('challenges', <Challenges />)}
+						/>
+						<Route
+							path='/challenges/:id'
+							element={open('challenges', <ChallengeCard />)}
 						/>
 						<Route
 							path='/bases/:kind'

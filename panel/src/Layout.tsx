@@ -11,6 +11,7 @@ import {
 	ListChecks,
 	LogOut,
 	type LucideIcon,
+	Medal,
 	Megaphone,
 	Menu,
 	MessageCircle,
@@ -70,6 +71,14 @@ const ITEMS: TItem[] = [
 		icon: Trophy,
 		section: 'marathons',
 		count: ({ marathons }) => marathons
+	},
+	{
+		to: '/challenges',
+		base: '/challenges',
+		text: 'Челлендж',
+		icon: Medal,
+		section: 'challenges',
+		count: ({ challenges }) => challenges
 	},
 	{ to: '/bases/exercises', base: '/bases', text: 'Базы', icon: Apple, section: 'programs' },
 	{

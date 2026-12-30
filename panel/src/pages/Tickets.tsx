@@ -57,11 +57,11 @@ export const Tickets = () => {
 				columns={[
 					{
 						title: 'Кто пишет',
-						cell: ({ user, number }) => (
+						cell: ({ user, number, isPriority }) => (
 							<Person
 								name={user.name}
 								avatar={user.avatar}
-								hint={`№ ${number}`}
+								hint={isPriority ? `№ ${number}, без очереди` : `№ ${number}`}
 							/>
 						)
 					},

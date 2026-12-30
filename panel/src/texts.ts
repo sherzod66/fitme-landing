@@ -40,9 +40,10 @@ export const SECTION_NAMES: Record<TSection, string> = {
 	users: 'Пользователи',
 	trainers: 'Тренеры и проверка',
 	programs: 'Программы и базы',
-	marathons: 'Марафоны и челлендж',
+	marathons: 'Марафоны',
 	payments: 'Платежи и выплаты',
 	tariffs: 'Тарифы Premium и тренеров',
+	challenges: 'Premium Challenge',
 	promo: 'Промокоды',
 	invites: 'Приглашения друзей',
 	ads: 'Реклама и партнёры',
@@ -66,6 +67,7 @@ export const SOURCES: Record<TPremiumSource, string> = {
 	ONBOARDING: 'подарок за знакомство',
 	REFERRAL: 'за приглашение друга',
 	MARATHON: 'за марафон',
+	CHALLENGE: 'за челлендж',
 	OTHER: 'источник неизвестен'
 }
 export const CHECKS: Record<TCheck, string> = {
@@ -301,6 +303,11 @@ const ACTIONS: Record<string, string> = {
 	'tariff.update': 'Изменён тариф тренеров',
 	'premium-tariff.update': 'Изменён тариф Premium',
 	'premium-tariff.create': 'Создан тариф Premium',
+	'premium-tier.update': 'Изменён состав тарифа Premium',
+	'challenge.settings': 'Изменены условия челленджа',
+	'challenge.pass': 'Челлендж засчитан',
+	'challenge.fail': 'Челлендж не засчитан',
+	'challenge.restore': 'Premium возвращён после челленджа',
 	'plan.free': 'Открыта без подписки',
 	'plan.premium': 'Доступ только с Premium',
 	'plan.publish': 'Публикация в каталоге',
@@ -400,6 +407,7 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 		if (!kind) return targetName
 		return kind.endsWith(':') ? `${kind} ${targetName}` : `${kind} «${targetName}»`
 	}
+	if (targetType === 'CHALLENGE') return 'Premium Challenge'
 	if (targetType === 'REFERRAL') return 'приглашение друга'
 	return targetType === 'USER' ? 'удалённый аккаунт' : '—'
 }
@@ -439,6 +447,23 @@ const tariffText = (details: Record<string, unknown>) => {
 		hasAssistant: ['помощник', yes],
 		isPopular: ['популярный', yes],
 		isActive: ['продаётся', yes],
+		note: ['описание', name],
+		photoLimit: ['фото еды в день', String],
+		trainerDiscount: ['скидка у тренеров', value => `${value}%`],
+		isPriority: ['поддержка без очереди', yes],
+		rewardDays: ['дней за челлендж', String],
+		freePhotos: ['фото еды без Premium', String],
+		isOn: ['челлендж включён', yes],
+		weeks: ['недель', String],
+		foodDays: ['дней питания в норме', String],
+		foodPercent: ['отклонение от нормы', value => `${value}%`],
+		workouts: ['тренировок в неделю', String],
+		weighIns: ['взвешиваний в неделю', String],
+		waterDays: ['дней с нормой воды', String],
+		pauseDays: ['дней паузы', String],
+		maxRewards: ['наград за одну оплату', String],
+		closesCard: ['закрывать Premium', yes],
+		closesApple: ['закрывать Premium из App Store', yes],
 		appleProductId: ['номер в App Store', value => String(value ?? 'нет')]
 	}
 	return (
@@ -491,7 +516,8 @@ export const detailsText = ({ action, details }: TJournalRow) => {
 			.map(code => `${LANGUAGES[code]}: ${after[code] ?? 'исходный'}`)
 			.join('\n')
 	}
-	if (action === 'tariff.update' || action === 'premium-tariff.update') return tariffText(details)
+	if (/^(tariff|premium-tariff|premium-tier)\.update$|^challenge\.settings$/.test(action))
+		return tariffText(details)
 	if (action !== 'staff.update') return null
 	const names: Record<string, (value: unknown) => string> = {
 		name: value => `имя: ${value}`,

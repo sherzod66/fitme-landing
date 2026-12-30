@@ -9,6 +9,7 @@ export type TSection =
 	| 'marathons'
 	| 'payments'
 	| 'tariffs'
+	| 'challenges'
 	| 'promo'
 	| 'invites'
 	| 'ads'
@@ -61,7 +62,15 @@ export type TPage<T, F extends string = never> = {
 }
 
 export type TPremiumSource =
-	'PAYME' | 'OCTO' | 'APPLE' | 'ADMIN' | 'ONBOARDING' | 'REFERRAL' | 'MARATHON' | 'OTHER'
+	| 'PAYME'
+	| 'OCTO'
+	| 'APPLE'
+	| 'ADMIN'
+	| 'ONBOARDING'
+	| 'REFERRAL'
+	| 'MARATHON'
+	| 'CHALLENGE'
+	| 'OTHER'
 
 type TPerson = {
 	id: string
@@ -609,6 +618,8 @@ export type TTicketRow = {
 	dueAt: string | null
 	closedAt: string | null
 	rating: number | null
+	/** Тариф, которому отвечаем без очереди */
+	isPriority: boolean
 	user: TClient
 	staff: TColleague | null
 	last: { text: string; isStaff: boolean; createdAt: string } | null
@@ -643,6 +654,8 @@ export type TCounters = {
 	checks: { reviews: number; results: number; complaints: number }
 	/** Марафоны на проверке, заявки блогеров и спорные отчёты */
 	marathons: number
+	/** Выполненные челленджи со странными записями */
+	challenges: number
 }
 
 export type TFullText = Record<TLanguage, string>
@@ -825,7 +838,19 @@ export type TPayoutDetails = {
 	updatedAt: string
 }
 export type TTariff = { id: string; name: TText; durationMonths: number }
+export type TTier = 'PREMIUM' | 'PLUS' | 'MAX'
+/** Что даёт один тариф Premium */
+export type TPremiumTier = {
+	tier: TTier
+	name: TText
+	note: TText
+	photoLimit: number
+	trainerDiscount: number
+	isPriority: boolean
+	rewardDays: number
+}
 export type TPremiumTariff = TTariff & {
+	tier: TTier
 	description: TText | null
 	price: number
 	/** 0: зачёркнутой цены нет */
@@ -1112,4 +1137,62 @@ export type TMarathonRequest = {
 	isPaid: boolean
 	answer: string | null
 	user: TSmallPerson
+}
+
+export type TChallengeStatus = 'ACTIVE' | 'REVIEW' | 'PASSED' | 'FAILED' | 'STOPPED'
+export type TChallengeSettings = {
+	isOn: boolean
+	weeks: number
+	foodDays: number
+	foodPercent: number
+	workouts: number
+	weighIns: number
+	waterDays: number
+	pauseDays: number
+	maxRewards: number
+	closesCard: boolean
+	closesApple: boolean
+}
+export type TChallengeRow = {
+	id: string
+	createdAt: string
+	startsOn: string
+	checkAt: string
+	finishedAt: string | null
+	status: TChallengeStatus
+	tier: TTier
+	hasDoubts: boolean
+	weeks: number
+	done: number
+	user: TClient
+}
+export type TChallengeWeek = {
+	food: number
+	workouts: number
+	weighIns: number
+	water: number
+	isDone: boolean
+	isCurrent: boolean
+	doubts: ('LATE' | 'SAME')[]
+	days: { date: string; calories: number | null; food: boolean; water: boolean; workout: boolean }[]
+}
+export type TChallengeCard = Omit<TChallengeRow, 'weeks' | 'done'> & {
+	pausedOn: string | null
+	rules: Omit<TChallengeSettings, 'isOn' | 'maxRewards'> & { rewardDays: number }
+	rewardedTo: string | null
+	/** Сколько минут Premium закрыто */
+	lostTime: number
+	staff: TColleague | null
+	checkedAt: string | null
+	payment: { id: string; number: string; amount: string } | null
+	weeks: TChallengeWeek[]
+}
+export type TChallengeStats = {
+	days: number
+	active: number
+	review: number
+	passed: number
+	failed: number
+	ended: number
+	paidAgain: number
 }
