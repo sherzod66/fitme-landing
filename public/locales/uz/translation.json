@@ -126,6 +126,31 @@
 		"wrongTitle": "Havola ishlamayapti",
 		"wrongText": "Ehtimol, murabbiy dasturni yopgan yoki havolani yangilagan. Undan yangisini so'rang."
 	},
+	"marathon": {
+		"pageTitle": "{{name}}: FIT.ME'da marafon",
+		"titleNoName": "FIT.ME'da marafon",
+		"text": "Marafonni {{trainer}} olib boradi. Har kunga vazifalar, hisobotlar va boshqa ishtirokchilar qo'llovi FIT.ME ilovasida.",
+		"textNoName": "Umumiy start, har kunga vazifalar va boshqa ishtirokchilar qo'llovi FIT.ME ilovasida.",
+		"start": "Birinchi kun",
+		"length": "Davomiyligi",
+		"days_one": "{{count}} kun",
+		"days_other": "{{count}} kun",
+		"price": "Ishtirok",
+		"free": "Bepul",
+		"priceFrom": "{{price}}dan",
+		"zero": "0 so'm",
+		"joinUntil": "Yozilishning oxirgi kuni",
+		"left": "Qolgan joylar",
+		"closed": "Bu marafonga yozilish yopilgan. Boshqa marafonlarni ilovada topish mumkin.",
+		"code": "Marafon kodi",
+		"step": {
+			"install": "Ilovani telefoningizga o'rnating va hisobingizga kiring.",
+			"open": "Bosh ekranda «Marafonlar»ni oching.",
+			"code": "«Menda kod bor» tugmasini bosing va kodni kiriting."
+		},
+		"wrongTitle": "Marafon topilmadi",
+		"wrongText": "Havolani tekshiring yoki uni qayta yuborishni so'rang. Boshqa marafonlarni ilovada topish mumkin."
+	},
 	"trainer": {
 		"pageTitle": "{{name}}, FIT.ME murabbiyi",
 		"pageTitleNoName": "FIT.ME murabbiyi",

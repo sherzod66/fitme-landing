@@ -7,6 +7,7 @@ import PrivacyPolicy from '../screens/Policy'
 import SubscriptionTerms from '../screens/SubscriptionTerms'
 import Auth from '../screens/auth/Auth'
 import Invite from '../screens/invite/Invite'
+import MarathonLink from '../screens/invite/MarathonLink'
 import PlanLink from '../screens/invite/PlanLink'
 import TrainerLink from '../screens/invite/TrainerLink'
 import Profile from '../screens/profile/Profile'
@@ -39,6 +40,10 @@ export const router = createBrowserRouter([
 	{
 		path: '/i/:code',
 		element: <Invite />
+	},
+	{
+		path: '/m/:code',
+		element: <MarathonLink />
 	},
 	{
 		path: '/p/:code',

@@ -126,6 +126,31 @@
 		"wrongTitle": "This link doesn’t work",
 		"wrongText": "The trainer may have closed the program or changed the link. Ask them to send a new one."
 	},
+	"marathon": {
+		"pageTitle": "{{name}}: a marathon in FIT.ME",
+		"titleNoName": "A marathon in FIT.ME",
+		"text": "Led by {{trainer}}. Daily tasks, reports and support from other participants in the FIT.ME app.",
+		"textNoName": "A shared start, daily tasks and support from other participants in the FIT.ME app.",
+		"start": "First day",
+		"length": "Length",
+		"days_one": "{{count}} day",
+		"days_other": "{{count}} days",
+		"price": "Price",
+		"free": "Free",
+		"priceFrom": "from {{price}}",
+		"zero": "0 UZS",
+		"joinUntil": "Last day to join",
+		"left": "Spots left",
+		"closed": "Sign-up for this marathon is closed. You can find other marathons in the app.",
+		"code": "Marathon code",
+		"step": {
+			"install": "Install the app on your phone and sign in.",
+			"open": "Open “Marathons” on the home screen.",
+			"code": "Tap “I have a code” and enter the code."
+		},
+		"wrongTitle": "Marathon not found",
+		"wrongText": "Check the link or ask for it again. You can find other marathons in the app."
+	},
 	"trainer": {
 		"pageTitle": "{{name}}, trainer in FIT.ME",
 		"pageTitleNoName": "A trainer in FIT.ME",
