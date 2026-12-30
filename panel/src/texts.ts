@@ -16,7 +16,8 @@ import type {
 	TTaskResult,
 	TText,
 	TTopic,
-	TTrainerField
+	TTrainerField,
+	TTrainerTariff
 } from './types'
 
 export const POSITIONS: Record<TPosition, string> = {
@@ -40,12 +41,13 @@ export const SECTION_NAMES: Record<TSection, string> = {
 	programs: 'Программы и базы',
 	marathons: 'Марафоны и челлендж',
 	payments: 'Платежи и выплаты',
+	tariffs: 'Тарифы Premium и тренеров',
 	promo: 'Промокоды',
 	invites: 'Приглашения друзей',
 	ads: 'Реклама и партнёры',
 	crm: 'Задачи и обращения',
 	mailings: 'Рассылки и правила',
-	settings: 'Настройки и цены',
+	settings: 'Настройки',
 	journal: 'Журнал'
 }
 export const LEVELS: Record<TLevel, string> = { full: 'полный', view: 'просмотр', none: 'нет' }
@@ -280,7 +282,9 @@ const ACTIONS: Record<string, string> = {
 	'trainer.hide': 'Тренер убран из каталога',
 	'trainer.show': 'Тренер возвращён в каталог',
 	'trainer.tariff': 'Сменён тариф тренера',
-	'tariff.update': 'Изменены условия тарифа',
+	'tariff.update': 'Изменён тариф тренеров',
+	'premium-tariff.update': 'Изменён тариф Premium',
+	'premium-tariff.create': 'Создан тариф Premium',
 	'plan.free': 'Открыта без подписки',
 	'plan.premium': 'Доступ только с Premium',
 	'plan.publish': 'Публикация в каталоге',
@@ -346,6 +350,7 @@ const TARGETS: Record<string, string> = {
 	READY_TEXT: 'готовый текст',
 	PROMO_CODE: 'промокод',
 	TRAINER_TARIFF: 'тариф',
+	PREMIUM_TARIFF: 'тариф',
 	REVIEW: 'отзыв, автор:',
 	CLIENT_RESULT: 'результат ученика:',
 	COMPLAINT: 'жалоба:'
@@ -362,6 +367,45 @@ export const targetText = ({ targetType, targetName }: TJournalRow) => {
 	}
 	if (targetType === 'REFERRAL') return 'приглашение друга'
 	return targetType === 'USER' ? 'удалённый аккаунт' : '—'
+}
+
+export const MARATHONS: Record<TTrainerTariff['marathons'], string> = {
+	NONE: 'нет',
+	PRO: 'про-марафоны',
+	MASS: 'массовые марафоны'
+}
+
+/** Что изменилось в тарифе: было → стало */
+const tariffText = (details: Record<string, unknown>) => {
+	const { before, after } = details as Record<'before' | 'after', Record<string, unknown>>
+	const limit = (value: unknown) => (value === null ? 'без ограничений' : number(Number(value)))
+	const yes = (value: unknown) => (value ? 'да' : 'нет')
+	const name = (value: unknown) =>
+		value
+			? Object.values(value as object)
+					.filter(Boolean)
+					.join(' / ')
+			: 'нет'
+	const names: Record<string, [string, (value: unknown) => string]> = {
+		name: ['название', name],
+		description: ['пояснение', name],
+		price: ['цена', value => money(Number(value))],
+		oldPrice: ['зачёркнутая цена', value => (value ? money(Number(value)) : 'нет')],
+		studentsLimit: ['ученики', limit],
+		plansLimit: ['программы', limit],
+		commission: ['комиссия', value => `${value}%`],
+		marathons: ['марафоны', value => MARATHONS[value as TTrainerTariff['marathons']]],
+		hasAssistant: ['помощник', yes],
+		isPopular: ['популярный', yes],
+		isActive: ['продаётся', yes],
+		appleProductId: ['номер в App Store', value => String(value ?? 'нет')]
+	}
+	return (
+		Object.keys(before)
+			.filter(key => names[key] && before[key] !== after[key])
+			.map(key => `${names[key][0]}: ${names[key][1](before[key])} → ${names[key][1](after[key])}`)
+			.join('; ') || null
+	)
 }
 
 /** Подробности записи: срок Premium, прежнее и новое значение */
@@ -404,6 +448,7 @@ export const detailsText = ({ action, details }: TJournalRow) => {
 			.map(code => `${LANGUAGES[code]}: ${after[code] ?? 'исходный'}`)
 			.join('\n')
 	}
+	if (action === 'tariff.update' || action === 'premium-tariff.update') return tariffText(details)
 	if (action !== 'staff.update') return null
 	const names: Record<string, (value: unknown) => string> = {
 		name: value => `имя: ${value}`,

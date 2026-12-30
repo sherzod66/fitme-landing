@@ -8,6 +8,7 @@ export type TSection =
 	| 'programs'
 	| 'marathons'
 	| 'payments'
+	| 'tariffs'
 	| 'promo'
 	| 'invites'
 	| 'ads'
@@ -802,6 +803,17 @@ export type TPayoutDetails = {
 	updatedAt: string
 }
 export type TTariff = { id: string; name: TText; durationMonths: number }
+export type TPremiumTariff = TTariff & {
+	description: TText | null
+	price: number
+	/** 0: зачёркнутой цены нет */
+	oldPrice: number
+	isPopular: boolean
+	isActive: boolean
+	appleProductId: string | null
+	/** У скольких людей сейчас действует оплаченная подписка */
+	people: number
+}
 /** Условия тарифа тренеров. Пустой лимит: без ограничений */
 export type TTrainerTariff = {
 	id: string

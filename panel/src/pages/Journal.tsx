@@ -10,6 +10,7 @@ const SECTIONS: TSection[] = [
 	'trainers',
 	'programs',
 	'payments',
+	'tariffs',
 	'promo',
 	'invites',
 	'ads',
