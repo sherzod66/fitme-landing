@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import clsx from 'clsx'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { get, remove } from '../api'
 import { Missing } from '../forms'
@@ -91,12 +92,24 @@ const Materials = ({ kind }: { kind: Exclude<TKind, 'categories'> }) => {
 	const { data: categories = [] } = useCategories(KINDS[kind].type)
 	const { data, isLoading, isPlaceholderData, error } = usePage<TExercise & TProduct & TGuide>(
 		`/${kind}`,
-		{ searchTerm, categoryId: param('category'), untranslated: param('untranslated') },
+		{
+			searchTerm,
+			categoryId: param('category'),
+			untranslated: param('untranslated'),
+			technique: kind === 'exercises' ? param('technique') : undefined
+		},
 		page
 	)
 	return (
 		<>
-			<div className='mb-4 grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_220px_220px_auto]'>
+			<div
+				className={clsx(
+					'mb-4 grid items-center gap-3',
+					kind === 'exercises'
+						? 'md:grid-cols-[minmax(0,1fr)_200px_200px_200px_auto]'
+						: 'md:grid-cols-[minmax(0,1fr)_220px_220px_auto]'
+				)}
+			>
 				<SearchBox
 					value={searchTerm}
 					placeholder='Название'
@@ -121,6 +134,19 @@ const Materials = ({ kind }: { kind: Exclude<TKind, 'categories'> }) => {
 					<option value='uz'>Без узбекского</option>
 					<option value='en'>Без английского</option>
 				</select>
+				{kind === 'exercises' && (
+					<select
+						aria-label='3D-техника'
+						value={param('technique')}
+						onChange={({ target }) => change({ technique: target.value })}
+						className='input'
+					>
+						<option value=''>С любой 3D-техникой</option>
+						<option value='NONE'>Без 3D-техники</option>
+						<option value='DRAFT'>3D: черновик</option>
+						<option value='PUBLISHED'>3D: показывается</option>
+					</select>
+				)}
 				{canEdit && (
 					<Button
 						look='main'
@@ -137,7 +163,7 @@ const Materials = ({ kind }: { kind: Exclude<TKind, 'categories'> }) => {
 				isStale={isPlaceholderData}
 				error={error}
 				empty={
-					searchTerm || param('category') || param('untranslated')
+					searchTerm || param('category') || param('untranslated') || param('technique')
 						? 'Ничего не нашли. Измените поиск или фильтры.'
 						: 'Здесь пока пусто.'
 				}
@@ -181,6 +207,24 @@ const Materials = ({ kind }: { kind: Exclude<TKind, 'categories'> }) => {
 									title: 'Видео',
 									cell: ({ video }: TExercise) =>
 										video ? <Badge tone='green'>Есть</Badge> : <Badge tone='yellow'>Нет</Badge>
+								},
+								{
+									title: '3D-техника',
+									cell: ({ id, technique }: TExercise) => (
+										<Link
+											to={`/bases/exercises/${id}/technique`}
+											className='inline-flex min-h-11 items-center md:min-h-0'
+											aria-label='Открыть 3D-технику'
+										>
+											{technique === 'PUBLISHED' ? (
+												<Badge tone='green'>Показывается</Badge>
+											) : technique === 'DRAFT' ? (
+												<Badge tone='yellow'>Черновик</Badge>
+											) : (
+												<Badge tone='grey'>Собрать</Badge>
+											)}
+										</Link>
+									)
 								}
 							]
 						: []),

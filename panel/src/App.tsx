@@ -43,6 +43,7 @@ const BonusCard = page(() => import('./ads/BonusCard'), 'BonusCard')
 const BonusForm = page(() => import('./ads/BonusForm'), 'BonusForm')
 const CampaignForm = page(() => import('./ads/CampaignForm'), 'CampaignForm')
 const Bases = page(() => import('./pages/Bases'), 'Bases')
+const Technique = page(() => import('./pages/Technique'), 'Technique')
 const Staff = page(() => import('./pages/Staff'), 'Staff')
 const StaffCard = page(() => import('./pages/StaffCard'), 'StaffCard')
 const Marathons = page(() => import('./marathon/Marathons'), 'Marathons')
@@ -232,6 +233,10 @@ export const App = () => {
 						<Route
 							path='/challenges/:id'
 							element={open('challenges', <ChallengeCard />)}
+						/>
+						<Route
+							path='/bases/exercises/:id/technique'
+							element={open('programs', <Technique />)}
 						/>
 						<Route
 							path='/bases/:kind'

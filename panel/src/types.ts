@@ -289,6 +289,55 @@ export type TExercise = TMaterial & {
 	extraMuscles: TText | null
 	equipment: TText | null
 	tips: TText | null
+	/** Техника на 3D-фигуре: нет, черновик или показывается людям */
+	technique?: 'NONE' | 'DRAFT' | 'PUBLISHED'
+}
+export type TTechniquePhase = 'start' | 'go' | 'hold' | 'back'
+/** Движение 3D-фигуры. Сама фигура одна на все упражнения */
+export type TTechniqueDoc = {
+	v: number
+	kind: string
+	gear?: string
+	params?: Record<string, number>
+	tempo?: Partial<Record<TTechniquePhase, number>>
+	muscles?: { main?: string[]; help?: string[] }
+	steps?: { phase: TTechniquePhase; title?: TText; text?: TText }[]
+}
+/** Из чего собирают движение: виды, снаряды, параметры и мышцы */
+export type TTechniqueCatalog = {
+	kinds: {
+		id: string
+		name: TText
+		gear: string[]
+		params: {
+			key: string
+			label: TText
+			unit: string
+			min: number
+			max: number
+			step: number
+			def: number
+			/** Параметр с готовыми вариантами, например вид хвата: выбирают из списка, а не ползунком */
+			options?: { value: number; label: TText }[]
+		}[]
+	}[]
+	gear: { id: string; name: TText }[]
+	muscles: { id: string; name: TText }[]
+	phases: { id: TTechniquePhase; name: TText }[]
+	tempo: Record<TTechniquePhase, { min: number; max: number; def: number }>
+	limits: { steps: number; main: number; help: number }
+}
+export type TTechniqueProblem = { code: string; text: TText }
+export type TTechniqueCard = {
+	exercise: { id: string; name: TText; description: TText | null }
+	technique: {
+		document: TTechniqueDoc
+		isPublished: boolean
+		prompt: string | null
+		checkedBy: { id: string; name: string } | null
+		checkedAt: string | null
+		updatedAt: string
+	} | null
 }
 /** Текст материалов FIT.ME, которому не хватает перевода. Пустая строка — перевода нет */
 export type TMissingText = {
