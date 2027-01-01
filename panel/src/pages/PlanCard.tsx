@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
+import { Figure } from '../Figure'
 import { get, mediaUrl, post, put } from '../api'
 import { Missing, PhotoField, TextField, fullText, isNamed } from '../forms'
 import { useAction } from '../hooks'
 import { useCanEdit, useStaff } from '../session'
 import { COOKING_WAYS, LEVEL_NAMES, nameOf, number, plural } from '../texts'
-import type { TPlanCard, TPlanKind } from '../types'
+import type { TPlanCard, TPlanKind, TTechniqueDoc } from '../types'
 import {
 	Badge,
 	Button,
@@ -233,11 +234,20 @@ const OwnExercises = ({ plan: { workouts } }: { plan: TPlanCard }) => {
 			)
 		)
 	)
+	const [shown, setShown] = useState<{ title: string; doc: TTechniqueDoc } | null>(null)
 	if (!own.size) return null
 	return (
 		<Card title='Упражнения тренера'>
+			{shown && (
+				<Dialog
+					title={shown.title}
+					onClose={() => setShown(null)}
+				>
+					<Figure doc={shown.doc} />
+				</Dialog>
+			)}
 			<ul className='grid gap-4 sm:grid-cols-2'>
-				{[...own].map(([key, { name, video, description }]) => (
+				{[...own].map(([key, { name, video, description, technique }]) => (
 					<li
 						key={key}
 						className='grid content-start gap-2 rounded-xl border border-line p-3'
@@ -268,6 +278,11 @@ const OwnExercises = ({ plan: { workouts } }: { plan: TPlanCard }) => {
 								? nameOf(description)
 								: 'Описания нет.'}
 						</p>
+						{technique && (
+							<Button onClick={() => setShown({ title: nameOf(name), doc: technique })}>
+								Посмотреть 3D-технику
+							</Button>
+						)}
 					</li>
 				))}
 			</ul>

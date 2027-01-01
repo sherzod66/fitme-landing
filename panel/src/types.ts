@@ -257,7 +257,7 @@ export type TPlanCard = TPlanRow & {
 			name: TText | null
 			hasVideo: boolean
 			/** Заполнено, если упражнение добавил сам тренер */
-			own: { video: string; description: TText } | null
+			own: { video: string; description: TText; technique: TTechniqueDoc | null } | null
 		}[]
 	}[]
 }
