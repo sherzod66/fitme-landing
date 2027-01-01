@@ -330,6 +330,8 @@ export type TTechniqueCatalog = {
 export type TTechniqueProblem = { code: string; text: TText }
 export type TTechniqueCard = {
 	exercise: { id: string; name: TText; description: TText | null }
+	/** Что в готовом движении под вопросом: это нужно проверить особенно внимательно */
+	doubt?: string | null
 	technique: {
 		document: TTechniqueDoc
 		isPublished: boolean

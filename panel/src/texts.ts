@@ -353,6 +353,7 @@ const ACTIONS: Record<string, string> = {
 	'technique.draft': 'Сохранён черновик 3D-техники',
 	'technique.publish': '3D-техника проверена и показана людям',
 	'technique.remove': 'Убрана 3D-техника',
+	'technique.base': 'Подставлены готовые 3D-техники как черновики',
 	'materials.translate': 'Загружен перевод материалов',
 	'task.done': 'Закрыта задача о клиенте',
 	'ticket.close': 'Закрыто обращение',

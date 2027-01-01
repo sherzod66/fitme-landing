@@ -2,9 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import clsx from 'clsx'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { get, remove } from '../api'
+import { get, post, remove } from '../api'
 import { Missing } from '../forms'
 import { useAction, useList, usePage } from '../hooks'
 import { useCanEdit } from '../session'
@@ -85,6 +86,43 @@ const useCategories = (type: TCategoryType) =>
 /** Открыто окно: новый материал, правка или удаление */
 type TOpen = { item: TItem | null; isRemove?: boolean; parentId?: string } | null
 
+type TReady = { total: number; waiting: number; missing: string[] }
+
+/** Готовые движения FIT.ME для упражнений базы: одной кнопкой встают черновиками */
+const ReadyTechniques = () => {
+	const canEdit = useCanEdit('programs')
+	const { change } = useList('')
+	const { data } = useQuery({
+		queryKey: ['/technique/ready'],
+		queryFn: () => get<TReady>('/technique/ready')
+	})
+	const apply = useAction(
+		() => post<{ added: number; broken: number }>('/technique/ready'),
+		undefined,
+		({ added, broken }) => {
+			toast.success(
+				`Черновиков добавлено: ${added}.${broken ? ` Не подошло движений: ${broken}.` : ''} Проверьте каждый и покажите людям.`
+			)
+			change({ technique: 'DRAFT' })
+		}
+	)
+	if (!data?.waiting || !canEdit) return null
+	return (
+		<div className='mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FFF6DC] px-4 py-3 text-[#5E3B00]'>
+			<p className='min-w-0 flex-1'>
+				Готовые 3D-техники есть для упражнений без техники: {data.waiting}. Они встанут черновиками,
+				людям их покажут после вашей проверки.
+			</p>
+			<Button
+				isBusy={apply.isPending}
+				onClick={() => apply.mutate(undefined)}
+			>
+				Подставить готовые техники
+			</Button>
+		</div>
+	)
+}
+
 const Materials = ({ kind }: { kind: Exclude<TKind, 'categories'> }) => {
 	const canEdit = useCanEdit('programs')
 	const { searchTerm, page, param, change } = useList('')
@@ -102,6 +140,7 @@ const Materials = ({ kind }: { kind: Exclude<TKind, 'categories'> }) => {
 	)
 	return (
 		<>
+			{kind === 'exercises' && <ReadyTechniques />}
 			<div
 				className={clsx(
 					'mb-4 grid items-center gap-3',

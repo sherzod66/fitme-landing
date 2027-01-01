@@ -167,7 +167,7 @@ const Editor = ({
 }) => {
 	const canEdit = useCanEdit('programs')
 	const navigate = useNavigate()
-	const { exercise, technique } = card
+	const { exercise, technique, doubt } = card
 	const [doc, setDoc] = useState<TTechniqueDoc | null>(technique?.document ?? null)
 	// Заготовка, с которой начали: по ней видно, правили ли готовые шаги
 	const [base, setBase] = useState<TTechniqueDoc | null>(null)
@@ -282,6 +282,9 @@ const Editor = ({
 								Фигура появится здесь, когда вы выберете вид движения или соберёте его по описанию.
 							</p>
 						</Card>
+					)}
+					{doubt && !technique?.isPublished && (
+						<Notice>Проверьте особенно внимательно. {doubt}</Notice>
 					)}
 					{problems.length > 0 && (
 						<Notice>
