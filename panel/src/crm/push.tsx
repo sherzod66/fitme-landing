@@ -5,7 +5,7 @@ import { get } from '../api'
 import { TextField, fullText } from '../forms'
 import { LANGUAGES, SCREENS } from '../texts'
 import type { TFullText, TLanguage, TReadyText } from '../types'
-import { Field } from '../ui'
+import { Field, Mark } from '../ui'
 
 export type TPush = { title: TFullText; body: TFullText }
 export const emptyPush = (): TPush => ({ title: fullText(), body: fullText() })
@@ -99,11 +99,7 @@ export const PushPreview = ({ title, body }: TPush) => {
 				className='flex gap-3 rounded-2xl bg-[#26262B] p-3 text-white'
 			>
 				<span className='grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white'>
-					<img
-						src='/logo.svg'
-						alt='FIT.ME'
-						className='h-6 w-auto'
-					/>
+					<Mark className='h-6 w-auto text-black' />
 				</span>
 				<span className='min-w-0 break-words text-[15px]'>
 					<b className='block'>{title[language] || 'Заголовок'}</b>

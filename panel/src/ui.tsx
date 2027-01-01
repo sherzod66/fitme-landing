@@ -14,16 +14,34 @@ import { fileUrl } from './api'
 import { PAGE_SIZE, useDelayed } from './hooks'
 import { number } from './texts'
 
+/** Знак FIT.ME: плоские фигуры бренда. Средняя берёт цвет текста: чёрная на светлом, белая на тёмном */
+export const Mark = ({ className = 'h-7 w-auto' }: { className?: string }) => (
+	<svg
+		viewBox='112 127 277.3 163'
+		className={className}
+		aria-hidden='true'
+	>
+		<path
+			fill='#FF0000'
+			d='M271.4,132L318.6,132L384.7,246.5L362.5,285L315.9,285L249.5,170Z'
+		/>
+		<path
+			fill='currentColor'
+			d='M183,132L229.6,132L295.7,246.5L273.5,285L227,285L160.8,170.5Z'
+		/>
+		<path
+			fill='#85C7EC'
+			d='M138.8,208L183.2,208L205.4,246.5L183.2,285L138.8,285L116.6,246.5Z'
+		/>
+	</svg>
+)
+
 export const Logo = ({ isDark = false }: { isDark?: boolean }) => (
 	<span className='flex items-center gap-2'>
-		<img
-			src='/logo.svg'
-			alt=''
-			className='h-7 w-auto'
-		/>
+		<Mark />
 		<span className='text-lg font-extrabold leading-none tracking-tight'>
 			<span className={isDark ? 'text-[#FF3B3B]' : 'text-accent'}>FIT</span>
-			<span className='text-[#2F8FE8]'>.</span>ME
+			<span className='text-[#85C7EC]'>.</span>ME
 		</span>
 	</span>
 )
