@@ -121,7 +121,7 @@
 		"notCopied": "Couldn’t copy the code. Select it and copy it by hand.",
 		"step": {
 			"install": "Install the app on your phone.",
-			"code": "When you sign up, tap “I have a friend’s code” and enter the code.",
+			"code": "When you sign up, tap “I have an invitation code or link” and enter the code.",
 			"gift": "Premium opens right after you sign up."
 		},
 		"wrongTitle": "Invitation not found",
@@ -136,9 +136,9 @@
 		"nutritionNoName": "A trainer is sharing a meal plan with you in FIT.ME. It isn’t in the catalog: you can only open it with this link.",
 		"code": "Program code",
 		"step": {
-			"install": "Install the app on your phone and sign in.",
-			"open": "Open “Workouts”, then “My programs”.",
-			"code": "Tap “Open with a trainer’s code” and enter the code."
+			"install": "Install the app on your phone.",
+			"open": "When you sign up, tap “I have an invitation code or link” and enter the code. The program opens right after you sign up.",
+			"code": "Already use FIT.ME? Open “Profile”, then “Invitation code or link”."
 		},
 		"wrongTitle": "This link doesn’t work",
 		"wrongText": "The trainer may have closed the program or changed the link. Ask them to send a new one."
@@ -161,9 +161,9 @@
 		"closed": "Sign-up for this marathon is closed. You can find other marathons in the app.",
 		"code": "Marathon code",
 		"step": {
-			"install": "Install the app on your phone and sign in.",
-			"open": "Open “Marathons” on the home screen.",
-			"code": "Tap “I have a code” and enter the code."
+			"install": "Install the app on your phone.",
+			"open": "When you sign up, tap “I have an invitation code or link” and enter the code. The marathon opens right after you sign up.",
+			"code": "Already use FIT.ME? Open “Profile”, then “Invitation code or link”."
 		},
 		"wrongTitle": "Marathon not found",
 		"wrongText": "Check the link or ask for it again. You can find other marathons in the app.",
@@ -188,9 +188,9 @@
 		"copy": "Copy the name",
 		"copied": "Name copied",
 		"step": {
-			"install": "Install the app on your phone and sign in.",
-			"open": "Open “Profile”, then “My trainer”.",
-			"code": "Tap “Open a trainer’s link” and enter the name."
+			"install": "Install the app on your phone.",
+			"open": "When you sign up, tap “I have an invitation code or link” and enter the name. The trainer’s page opens right after you sign up.",
+			"code": "Already use FIT.ME? Open “Profile”, then “Invitation code or link”."
 		},
 		"wrongTitle": "This link doesn’t work",
 		"wrongText": "Check it for typos or ask the trainer to send it again. You can find other trainers in the app.",

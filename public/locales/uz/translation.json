@@ -121,7 +121,7 @@
 		"notCopied": "Nusxa olinmadi. Kodni belgilab, qo'lda nusxa oling.",
 		"step": {
 			"install": "Ilovani telefoningizga o'rnating.",
-			"code": "Ro'yxatdan o'tishda «Menda do'stimning kodi bor» tugmasini bosing va kodni kiriting.",
+			"code": "Ro'yxatdan o'tishda «Menda taklif kodi yoki havolasi bor» tugmasini bosing va kodni kiriting.",
 			"gift": "Premium ro'yxatdan o'tgan zahoti ochiladi."
 		},
 		"wrongTitle": "Taklif topilmadi",
@@ -136,9 +136,9 @@
 		"nutritionNoName": "Murabbiy FIT.ME'da sizga ovqatlanish rejasini ochmoqda. U katalogda yo'q: faqat shu havola orqali ochiladi.",
 		"code": "Dastur kodi",
 		"step": {
-			"install": "Ilovani telefoningizga o'rnating va hisobingizga kiring.",
-			"open": "«Mashg'ulotlar» bo'limida «Mening dasturlarim»ni oching.",
-			"code": "«Murabbiy kodi bilan ochish» tugmasini bosing va kodni kiriting."
+			"install": "Ilovani telefoningizga o'rnating.",
+			"open": "Ro'yxatdan o'tishda «Menda taklif kodi yoki havolasi bor» tugmasini bosing va kodni kiriting. Dastur ro'yxatdan o'tgan zahoti ochiladi.",
+			"code": "FIT.ME'dan allaqachon foydalanasizmi? «Profil», so'ng «Taklif kodi yoki havolasi» bo'limini oching."
 		},
 		"wrongTitle": "Havola ishlamayapti",
 		"wrongText": "Ehtimol, murabbiy dasturni yopgan yoki havolani yangilagan. Undan yangisini so'rang."
@@ -161,9 +161,9 @@
 		"closed": "Bu marafonga yozilish yopilgan. Boshqa marafonlarni ilovada topish mumkin.",
 		"code": "Marafon kodi",
 		"step": {
-			"install": "Ilovani telefoningizga o'rnating va hisobingizga kiring.",
-			"open": "Bosh ekranda «Marafonlar»ni oching.",
-			"code": "«Menda kod bor» tugmasini bosing va kodni kiriting."
+			"install": "Ilovani telefoningizga o'rnating.",
+			"open": "Ro'yxatdan o'tishda «Menda taklif kodi yoki havolasi bor» tugmasini bosing va kodni kiriting. Marafon ro'yxatdan o'tgan zahoti ochiladi.",
+			"code": "FIT.ME'dan allaqachon foydalanasizmi? «Profil», so'ng «Taklif kodi yoki havolasi» bo'limini oching."
 		},
 		"wrongTitle": "Marafon topilmadi",
 		"wrongText": "Havolani tekshiring yoki uni qayta yuborishni so'rang. Boshqa marafonlarni ilovada topish mumkin.",
@@ -188,9 +188,9 @@
 		"copy": "Nomdan nusxa olish",
 		"copied": "Nomdan nusxa olindi",
 		"step": {
-			"install": "Ilovani telefoningizga o'rnating va hisobingizga kiring.",
-			"open": "«Profil», so'ng «Mening murabbiyim» bo'limini oching.",
-			"code": "«Murabbiy havolasi bilan ochish» tugmasini bosing va nomni kiriting."
+			"install": "Ilovani telefoningizga o'rnating.",
+			"open": "Ro'yxatdan o'tishda «Menda taklif kodi yoki havolasi bor» tugmasini bosing va nomni kiriting. Murabbiy sahifasi ro'yxatdan o'tgan zahoti ochiladi.",
+			"code": "FIT.ME'dan allaqachon foydalanasizmi? «Profil», so'ng «Taklif kodi yoki havolasi» bo'limini oching."
 		},
 		"wrongTitle": "Havola ishlamayapti",
 		"wrongText": "Unda xato yo'qligini tekshiring yoki murabbiydan uni qayta yuborishni so'rang. Boshqa murabbiylarni ilovada ko'rish mumkin.",
