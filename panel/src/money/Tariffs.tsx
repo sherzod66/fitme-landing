@@ -118,7 +118,8 @@ const TrainerTariffs = ({ canEdit }: { canEdit: boolean }) => {
 							['Программы в каталоге', limit(tariff.plansLimit)],
 							['Комиссия FIT.ME', `${tariff.commission}%`],
 							['Марафоны', MARATHONS[tariff.marathons]],
-							['Помощник (скоро)', tariff.hasAssistant ? 'есть' : 'нет']
+							['Помощник (скоро)', tariff.hasAssistant ? 'есть' : 'нет'],
+							['Конструктор упражнений в 3D', tariff.hasConstructor ? 'есть' : 'нет']
 						]}
 					/>
 					{canEdit && (
@@ -156,7 +157,8 @@ const TrainerTariffDialog = ({
 		plansLimit: String(tariff.plansLimit ?? ''),
 		commission: String(tariff.commission),
 		marathons: tariff.marathons,
-		hasAssistant: tariff.hasAssistant
+		hasAssistant: tariff.hasAssistant,
+		hasConstructor: tariff.hasConstructor
 	})
 	const change = (values: Partial<typeof form>) => setForm(old => ({ ...old, ...values }))
 	const save = useAction(
@@ -252,6 +254,15 @@ const TrainerTariffDialog = ({
 							onChange={hasAssistant => change({ hasAssistant })}
 						>
 							Помощник тренера. Тренер увидит его с пометкой «скоро».
+						</Check>
+					</div>
+					<div className='md:pt-7'>
+						<Check
+							value={form.hasConstructor}
+							onChange={hasConstructor => change({ hasConstructor })}
+						>
+							Конструктор упражнений. Тренер собирает свои упражнения с показом техники на
+							3D-фигуре.
 						</Check>
 					</div>
 				</div>

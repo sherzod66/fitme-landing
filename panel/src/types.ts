@@ -883,6 +883,7 @@ export type TTrainerTariff = {
 	commission: number
 	marathons: 'NONE' | 'PRO' | 'MASS'
 	hasAssistant: boolean
+	hasConstructor: boolean
 	trainers: number
 }
 /** Какой тариф сейчас у тренера */
